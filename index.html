@@ -18,13 +18,14 @@
     --bg:#f6f5f2; --card:#ffffff; --text:#1d1d1b; --muted:#6b6a66; --line:#e3e1dc;
     --accent:#2f5d50; --ok:#2e7d4f; --warn:#b5651d; --neg:#b03a2e; --input:#fbfaf8;
     --c1:#2f5d50; --c2:#6f8fb8; --c3:#c9a24a; --c4:#a8665a; --c5:#7a6fa8; --c6:#5b9aa0; --c7:#8a8a5c;
+    --d1:#b03a8c; --d2:#7ab648; --d3:#45494f; --d4:#e07a2c; --d5:#c43541;   /* Depot-Farben Reiter 4, bewusst anders als c1–c7 */
     --bartext:#ffffff;
     --okbg:#e7f5ec; --okline:#b9e0c6; --warnbg:#fdf1e3; --warnline:#f2d2a6; --infobg:#e6effa; --infoline:#b8cdea;
   }
   @media (prefers-color-scheme: dark){
     :root{ --bg:#161615; --card:#1f1f1d; --text:#ecebe7; --muted:#9a9993; --line:#33332f;
       --accent:#7fb8a4; --ok:#6cc08d; --warn:#e3a35f; --neg:#e07a6e; --input:#262624;
-      --c1:#7fb8a4; --c2:#8fa9cf; --c3:#d9b765; --c4:#d08a7d; --c5:#a79ad6; --c6:#7fc0c6; --c7:#b5b585; --bartext:#161615;
+      --c1:#7fb8a4; --c2:#8fa9cf; --c3:#d9b765; --c4:#d08a7d; --c5:#a79ad6; --c6:#7fc0c6; --c7:#b5b585; --d1:#d977b8; --d2:#9fd46d; --d3:#b8bcc3; --d4:#f0a05c; --d5:#ec6c77; --bartext:#161615;
       --okbg:#1c3326; --okline:#2f5a3e; --warnbg:#3a2a18; --warnline:#6e4c24; --infobg:#1a2838; --infoline:#2f4a6b; }
   }
   *{box-sizing:border-box}
@@ -110,7 +111,7 @@
   .tmsg{font-size:13px;color:var(--ok);margin-left:6px}
   body.pdf-mode{--bg:#ffffff; --card:#ffffff; --text:#1d1d1b; --muted:#6b6a66; --line:#e3e1dc; --accent:#2f5d50;
     --ok:#2e7d4f; --warn:#b5651d; --neg:#b03a2e; --input:#fbfaf8; --c1:#2f5d50; --c2:#6f8fb8; --c3:#c9a24a; --c4:#a8665a;
-    --c5:#7a6fa8; --c6:#5b9aa0; --c7:#8a8a5c; --bartext:#ffffff; --okbg:#e7f5ec; --okline:#b9e0c6; --warnbg:#fdf1e3;
+    --c5:#7a6fa8; --c6:#5b9aa0; --c7:#8a8a5c; --d1:#b03a8c; --d2:#7ab648; --d3:#45494f; --d4:#e07a2c; --d5:#c43541; --bartext:#ffffff; --okbg:#e7f5ec; --okline:#b9e0c6; --warnbg:#fdf1e3;
     --warnline:#f2d2a6; --infobg:#e6effa; --infoline:#b8cdea; background:#fff; color:#1d1d1b}
   body.pdf-mode nav, body.pdf-mode .add, body.pdf-mode .btn, body.pdf-mode .del,
   body.pdf-mode .ico, body.pdf-mode #avUndoBox, body.pdf-mode #tab-daten, body.pdf-mode .tabreset{display:none !important}
@@ -540,9 +541,9 @@
     </section>
     <section class="card" id="etfVert">
       <h2>Verteilung</h2>
-      <div id="etfDepRing"><h3 class="rsub">Nach ETF</h3></div>
+      <div id="etfDepRing2"><h3 class="rsub">Nach Depot</h3><div id="ringDep"></div></div>
+      <div id="etfDepRing"><h3 class="rsub dep">Nach ETF</h3></div>
       <div id="ringEtf"></div>
-      <div id="etfDepRing2"><h3 class="rsub dep">Nach Depot</h3><div id="ringDep"></div></div>
       <div class="scroll"><table id="xetfTable"></table></div>
       <div class="row" style="margin-top:14px">
         <div><label for="capEtf" id="lblCapEtf">Hinweis, wenn Spielgeld ETFs über … % vom Gesamtvermögen</label><input type="number" inputmode="decimal" id="capEtf" min="0" step="0.5" value="10"></div>
@@ -1209,15 +1210,16 @@ function buildEtfs(){
 }
 /* Karte „Depots“ Reiter 4: Depots anlegen, umbenennen, entfernen */
 const MAXDEP = 5;
+const dcol = i => `var(--d${i % 5 + 1})`;           // eigene Farben für Depots (nicht die ETF-Farben)
 function buildEtfDep(){
-  $("etfDepList").innerHTML = X.etfDepots.map((d,di)=>`<span class="dot" style="background:${col(di+4)}"></span>
+  $("etfDepList").innerHTML = X.etfDepots.map((d,di)=>`<span class="dot" style="background:${dcol(di)}"></span>
     <input type="text" class="name" id="edn-${di}" data-edn="${di}" value="${esc(d.name)}" placeholder="Name, z. B. Bank oder Broker" aria-label="Name Depot ${di+1}">
     ${X.etfDepots.length>1 ? `<button class="del" data-eddel="${di}" title="Depot entfernen" aria-label="Depot entfernen">×</button>` : "<span></span>"}`).join("") +
     `<button class="add small" id="edAdd" style="grid-column:1/-1">+ Depot hinzufügen</button>`;
   const b = $("edAdd"); b.disabled = X.etfDepots.length>=MAXDEP; if (b.disabled) b.textContent = `Maximal ${MAXDEP} Depots`;
 }
 function renderEtfDep(){
-  $("etfDepView").innerHTML = X.etfDepots.map((d,di)=>`<span class="dp-chip"><span class="dot" style="background:${col(di+4)}"></span>${esc(depName(d,di))}</span>`).join("");
+  $("etfDepView").innerHTML = X.etfDepots.map((d,di)=>`<span class="dp-chip"><span class="dot" style="background:${dcol(di)}"></span>${esc(depName(d,di))}</span>`).join("");
   $("etfDepTxt").textContent = X.etfDepots.length === 1 ? "Für jeden ETF wird ein Wert erfasst. Weitere Depots mit ✎ hinzufügen." : "Für jeden ETF wird der Wert je Depot erfasst.";
   const miss = X.etfDepots.some(d=>!(d.name||"").trim());
   $("etfDepHint").innerHTML = miss ? `<span class="warn">Bitte jedem Depot einen Namen geben.</span>` : "";
@@ -1512,7 +1514,7 @@ function renderExtra(){
   X.etfs.forEach((e,i)=>{ const el=$("xsum"+i); if(el) el.textContent = multi ? "Summe "+eur(eSum(e)) : ""; });
   ring("ringEtf", X.etfs.map((e,i)=>({l:etfName(e,i), v:eSum(e), c:col(i)})), "ETF", "ETFs");
   // zweiter Ring nach Depot – nur bei mehr als einem Depot mit Werten; Farben wie die Depot-Schilder
-  const depParts = DEP.map((d,di)=>({l:depName(d,di), v:X.etfs.reduce((a,e)=>a+dv(e,d),0), c:col(di+4)}));
+  const depParts = DEP.map((d,di)=>({l:depName(d,di), v:X.etfs.reduce((a,e)=>a+dv(e,d),0), c:dcol(di)}));
   const showDep = multi && tot > 0;
   $("etfDepRing").style.display = $("etfDepRing2").style.display = showDep ? "" : "none";
   if (showDep) ring("ringDep", depParts, "Depot", "Depots"); else $("ringDep").innerHTML = "";
