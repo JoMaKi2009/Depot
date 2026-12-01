@@ -171,9 +171,10 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   Gezählt wird nur `eRate(e)` (= `e.rate`, wenn `e.spar`) – Sparplan, Reiter 6, CSV. Häkchen aus: Betrag bleibt
   gespeichert, zählt aber nicht. Migration: `spar` fehlt → `true`, wenn `rate` > 0.
 - Aufbau: Kopfzeile → **„Verteilung nach Depot“** (`#etfDep`, oben) → „Bestände (€)“ → **„Verteilung nach ETF“**
-  (`#etfVert`: ETF-Ring, Tabelle ohne Sparraten-Spalten, Grenzwert; nur sichtbar, wenn ETFs erfasst sind) →
+  (`#etfVert`: ETF-Ring, Tabelle ohne Sparraten-Spalten; nur sichtbar, wenn ETFs erfasst sind) →
   **„Sparplan“** (`#etfPlan`: „Sparrate gesamt: x € / Monat · y € / Jahr“, Tabelle ETF | € / Monat | € / Jahr | Anteil
-  nur mit besparten ETFs, **kein Ring** – so gewünscht; ℹ️-Hinweis bei Häkchen ohne Betrag; ohne Sparrate ausgeblendet).
+  nur mit besparten ETFs, **kein Ring** – so gewünscht; ℹ️-Hinweis bei Häkchen ohne Betrag; ohne Sparrate ausgeblendet) →
+  **„Obergrenze“** (`#etfCap`, ganz am Ende: Grenzwert `X.capEtf` und Hinweis `#capnoteEtf`; nur mit ETFs) → Zurücksetzen-Link.
 - **Depots** `X.etfDepots` (`[{id, name}]`, max. 5) werden über ✎ der Karte „Verteilung nach Depot“ bearbeitet
   (✎/✓ wie Zielverteilung, `buildEtfDep()`/`renderEtfDep()`): anlegen, umbenennen, entfernen (mit Rückfrage, wenn dort
   Werte stehen – die werden gelöscht); jedes Depot braucht einen Namen. Ansicht: Depot-Ring (`#ringDep`) bei mehr als
