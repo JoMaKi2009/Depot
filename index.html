@@ -88,7 +88,8 @@
   .crow select{padding-left:8px;padding-right:4px}
   .crow label{margin-top:4px}
   label.check.spr{margin:8px 0 0;font-size:13px;color:var(--muted)}
-  .cetf.sp label.check.spr{color:var(--accent);font-weight:600}
+  .cetf.sp label.check.spr, .group.sp > label.check.spr{color:var(--accent);font-weight:600}
+  .plan-sum{margin:0 0 12px;font-size:15px}
   label.zl{margin-top:0}
   .chgtxt{color:var(--warn) !important;font-weight:600}
   input.chg{border-color:var(--warn);background:var(--warnbg)}
@@ -550,6 +551,12 @@
         <div><label for="capEtf" id="lblCapEtf">Hinweis, wenn Spielgeld ETFs über … % vom Gesamtvermögen</label><input type="number" inputmode="decimal" id="capEtf" min="0" step="0.5" value="10"></div>
       </div>
       <p class="note" id="capnoteEtf"></p>
+    </section>
+    <section class="card" id="etfPlan">
+      <h2>Sparplan</h2>
+      <p class="plan-sum" id="etfPlanSum"></p>
+      <div class="scroll"><table id="etfPlanTable"></table></div>
+      <p class="note" id="etfPlanNote"></p>
     </section>
     <div class="tabreset"><button type="button" data-treset="etfs" id="resetEtfs">„Spielgeld ETFs“ zurücksetzen …</button></div>
   </section>
@@ -1096,6 +1103,8 @@ X.etfs.forEach(e=>{
   if (e.comd !== undefined){ if (+e.comd) e.w.dA = +e.comd; delete e.comd; }
   if (e.scal !== undefined){ if (+e.scal) e.w.dB = +e.scal; delete e.scal; }
   e.rate = +e.rate || 0;
+  e.anbieter = e.anbieter || ""; e.typ = e.typ || "";   // ältere ETFs ohne diese Felder (sonst „undefined“)
+  if (e.spar === undefined) e.spar = e.rate > 0;      // „wird bespart“: bestehende ETFs mit Sparrate bekommen das Häkchen
 });
 [...X.etfs, ...X.stocks].forEach(e=>{ if (e.wkn===undefined){ e.wkn=""; e.name=(e.name||"").replace(/\s*\(WKN …\)\s*$/,""); } e.locked=!!e.locked; });
 const safeName  = () => [X.safeTab.t1, X.safeTab.t2].map(x=>(x||"").trim()).filter(Boolean).join(" – ") || "Sicherheitsbaustein";
@@ -1183,11 +1192,11 @@ function headItem(k,i,e){
   const a = `data-k="${k}" data-i="${i}"`, isEtf = k==="etfs";       // Reiter 4: zusätzlich Anbieter und Typ (wie Reiter 1)
   const fields = L
     ? `<div class="inl"><span>Name</span><span class="rov name">${esc(e.name)}</span></div>
-       ${isEtf ? `<div class="inl"><span>Anbieter</span><span class="rov">${esc(e.anbieter)||"–"}</span></div>` : ""}
+       ${isEtf ? `<div class="inl"><span>Anbieter</span><span class="rov">${esc(e.anbieter||"")||"–"}</span></div>` : ""}
        <div class="inl"><span>${s2}</span><span class="rov ${c2}">${esc(e.wkn)||"–"}</span></div>
        ${isEtf ? `<div class="inl"><span>Typ</span><span class="rov">${typLabel(e.typ)||"–"}</span></div>` : ""}`
     : `<label class="inl">Name<input type="text" class="name" ${a} data-f="name" value="${esc(e.name)}" placeholder="${PH[k]}"></label>
-       ${isEtf ? `<label class="inl">Anbieter<input type="text" ${a} data-f="anbieter" value="${esc(e.anbieter)}" placeholder="ETF-Anbieter, z. B. iShares"></label>` : ""}
+       ${isEtf ? `<label class="inl">Anbieter<input type="text" ${a} data-f="anbieter" value="${esc(e.anbieter||"")}" placeholder="ETF-Anbieter, z. B. iShares"></label>` : ""}
        <label class="inl">${s2}<input type="text" class="${c2}" ${a} data-f="wkn" value="${esc(e.wkn)}" placeholder="${s2}" maxlength="${c2?12:40}"></label>
        ${isEtf ? `<label class="inl">Typ<select ${a} data-f="typ"><option value=""${!e.typ?" selected":""}>– keine Angabe</option><option value="dist"${e.typ==="dist"?" selected":""}>Ausschütter</option><option value="acc"${e.typ==="acc"?" selected":""}>Thesaurierer</option></select></label>` : ""}`;
   return `<div class="ehead"><span class="dot" style="background:${col(i + (k==="safe"?3:0))}"></span>
@@ -1198,14 +1207,16 @@ function headItem(k,i,e){
          <button class="del" data-del="${k}" data-i="${i}" title="${w} entfernen" aria-label="${w} entfernen">×</button>`}
     </div></div>`;
 }
+const eRate = e => e.spar ? (+e.rate||0) : 0;        // Sparrate zählt nur, wenn „wird bespart“ an ist
 const eSum = e => X.etfDepots.reduce((a,d)=>a+(+(e.w||{})[d.id]||0),0);
 const depName = (d,i) => (d.name||"").trim() || `Depot ${i+1}`;
 function buildEtfs(){
   const one = X.etfDepots.length === 1;
-  $("xetfs").innerHTML = X.etfs.length ? X.etfs.map((e,i)=>`<div class="group">
+  $("xetfs").innerHTML = X.etfs.length ? X.etfs.map((e,i)=>`<div class="group${e.spar?" sp":""}">
     ${headItem("etfs",i,e)}
     ${X.etfDepots.map((d,di)=>nf("etfs",i,"w:"+d.id, one ? `Wert (€) · ${esc(depName(d,di))}` : esc(depName(d,di)), (e.w||{})[d.id])).join("")}
-    ${nf("etfs",i,"rate","Sparrate (€/Monat)",e.rate)}
+    <label class="check spr"><input type="checkbox" data-k="etfs" data-i="${i}" data-f="spar"${e.spar?" checked":""}> wird bespart</label>
+    ${e.spar ? nf("etfs",i,"rate","Sparrate (€/Monat)",e.rate) : ""}
     <div class="sum" id="xsum${i}"></div></div>`).join("")
     : `<p class="empty">Noch keine ETFs erfasst – unten mit „+ ETF hinzufügen“ anlegen.</p>`;
 }
@@ -1512,7 +1523,7 @@ function renderExtra(){
   // Spielgeld ETFs
   const DEP = X.etfDepots, multi = DEP.length > 1;
   const dv = (e,d) => +(e.w||{})[d.id] || 0;
-  const tot = X.etfs.reduce((a,e)=>a+eSum(e),0), tr = X.etfs.reduce((a,e)=>a+e.rate,0);
+  const tot = X.etfs.reduce((a,e)=>a+eSum(e),0), tr = X.etfs.reduce((a,e)=>a+eRate(e),0);
   X.etfs.forEach((e,i)=>{ const el=$("xsum"+i); if(el) el.textContent = multi ? "Summe "+eur(eSum(e)) : ""; });
   ring("ringEtf", X.etfs.map((e,i)=>({l:etfName(e,i), v:eSum(e), c:col(i)})), "ETF", "ETFs");
   // zweiter Ring nach Depot – nur bei mehr als einem Depot mit Werten; Farben wie die Depot-Schilder
@@ -1521,11 +1532,18 @@ function renderExtra(){
   $("etfDepRing2").style.display = showDep ? "" : "none";
   $("etfDepChips").style.display = showDep ? "none" : "";          // ohne Depot-Ring: Depots als Schilder zeigen
   if (showDep) ring("ringDep", depParts, "Depot", "Depots"); else $("ringDep").innerHTML = "";
-  $("xetfTable").innerHTML = `<thead><tr><th>ETF</th>${multi ? DEP.map((d,di)=>`<th>${esc(depName(d,di))}</th>`).join("") : ""}<th>${multi?"Summe":"Wert"}</th><th>Anteil</th><th>Sparrate</th><th>Anteil Sparrate</th></tr></thead><tbody>` +
+  $("xetfTable").innerHTML = `<thead><tr><th>ETF</th>${multi ? DEP.map((d,di)=>`<th>${esc(depName(d,di))}</th>`).join("") : ""}<th>${multi?"Summe":"Wert"}</th><th>Anteil</th></tr></thead><tbody>` +
     X.etfs.map((e,i)=>{ const s=eSum(e); return `<tr><td><span class="dot" style="background:${col(i)}"></span>${etfLabel(e,i)}</td>
-      ${multi ? DEP.map(d=>`<td>${eur(dv(e,d))}</td>`).join("") : ""}<td>${eur(s)}</td><td><strong>${tot?pct(s/tot*100,1):"–"}</strong></td>
-      <td>${eur(e.rate)}</td><td>${tr?pct(e.rate/tr*100,1):"–"}</td></tr>`; }).join("") +
-    `</tbody><tfoot><tr><td>Gesamt</td>${multi ? DEP.map(d=>`<td>${eur(X.etfs.reduce((a,e)=>a+dv(e,d),0))}</td>`).join("") : ""}<td>${eur(tot)}</td><td>${tot?pct(100,1):"–"}</td><td>${eur(tr)}</td><td>${tr?pct(100,1):"–"}</td></tr></tfoot>`;
+      ${multi ? DEP.map(d=>`<td>${eur(dv(e,d))}</td>`).join("") : ""}<td>${eur(s)}</td><td><strong>${tot?pct(s/tot*100,1):"–"}</strong></td></tr>`; }).join("") +
+    `</tbody><tfoot><tr><td>Gesamt</td>${multi ? DEP.map(d=>`<td>${eur(X.etfs.reduce((a,e)=>a+dv(e,d),0))}</td>`).join("") : ""}<td>${eur(tot)}</td><td>${tot?pct(100,1):"–"}</td></tr></tfoot>`;
+  // Karte „Sparplan“: nur besparte ETFs mit Betrag; ohne Sparrate ausgeblendet
+  const sp = X.etfs.map((e,i)=>({e,i,r:eRate(e)})), spOn = sp.filter(x=>x.r>0), spLeer = sp.filter(x=>x.e.spar && !x.r);
+  $("etfPlan").style.display = tr > 0 || spLeer.length ? "" : "none";
+  $("etfPlanSum").innerHTML = `Sparrate gesamt: <strong>${eur(tr)} / Monat</strong> · ${eur(tr*12)} / Jahr`;
+  $("etfPlanTable").innerHTML = !spOn.length ? "" : `<thead><tr><th>ETF</th><th>€ / Monat</th><th>€ / Jahr</th><th>Anteil</th></tr></thead><tbody>` +
+    spOn.map(({e,i,r})=>`<tr><td><span class="dot" style="background:${col(i)}"></span>${esc(etfName(e,i))}</td><td>${eur(r)}</td><td>${eur(r*12)}</td><td>${pct(r/tr*100,1)}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Gesamt</td><td>${eur(tr)}</td><td>${eur(tr*12)}</td><td>${pct(100,1)}</td></tr></tfoot>`;
+  $("etfPlanNote").innerHTML = spLeer.length ? `ℹ️ ${spLeer.map(x=>`„${esc(etfName(x.e,x.i))}“`).join(", ")} ${spLeer.length>1?"werden":"wird"} bespart, aber ohne Betrag – Sparrate in der Karte eintragen.` : "";
 
   // Spielgeld Aktien
   X.stocks.forEach(s=>{ s.anz=s.anz||0; s.kauf=s.kauf||0; s.einstand = s.anz>0 && s.kauf>0 ? s.anz*s.kauf : 0; });
@@ -1956,7 +1974,8 @@ document.addEventListener("input", e=>{
     if (f==="name") item.name = t.value;
     else if (f==="anbieter") item.anbieter = t.value;
     else if (f==="typ") item.typ = t.value;
-    else if (f==="spar"){ item.spar = t.checked; t.closest(".cetf")?.classList.toggle("sp", item.spar); }
+    else if (f==="spar"){ item.spar = t.checked; t.closest(".cetf")?.classList.toggle("sp", item.spar);
+      if (k==="etfs"){ BUILD.etfs(); if (item.spar) document.querySelector(`input[data-k="etfs"][data-i="${t.dataset.i}"][data-f="rate"]`)?.focus(); } }
     else if (f==="art"){ item.art = t.value; if (item.art==="anl") item.wkn = (item.wkn||"").toUpperCase().trim(); buildSafe(); }
     else if (f==="wkn") item.wkn = subLabel(k,item)==="WKN" ? t.value.toUpperCase().trim() : t.value;
     else if (f.startsWith("w:")){ const v = parseFloat(t.value); item.w = item.w || {}; item.w[f.slice(2)] = isFinite(v) && v>0 ? v : 0; }
@@ -1985,7 +2004,7 @@ document.addEventListener("click", e=>{
   if (add){
     const k = add.dataset.add;
     const NEW = {
-      etfs:  {name:"", anbieter:"", wkn:"", typ:"", w:{}, rate:0, locked:false},
+      etfs:  {name:"", anbieter:"", wkn:"", typ:"", w:{}, rate:0, spar:false, locked:false},
       stocks:{name:"", wkn:"", wert:0, anz:0, kauf:0, locked:false},
     };
     X[k].push(NEW[k]);
@@ -2120,7 +2139,7 @@ $("expCsv").addEventListener("click", ()=>{
   const eT = X.etfs.reduce((a,e)=>a+eSum(e),0);
   X.etfs.forEach((e,i)=>{     // eine Zeile je Depot mit Wert; Sparrate in der ersten Zeile
     const ds = X.etfDepots.map((d,di)=>[depName(d,di), +(e.w||{})[d.id]||0]).filter(([,v])=>v>0);
-    (ds.length ? ds : [["",0]]).forEach(([dn,v],j)=>rows.push([eTabName(), [etfName(e,i), e.anbieter, dn && `Depot ${dn}`].filter(Boolean).join(" – "), e.wkn||"", typLabel(e.typ), n(v), eT?n(v/eT*100):"", "", j ? "" : n(e.rate)]));
+    (ds.length ? ds : [["",0]]).forEach(([dn,v],j)=>rows.push([eTabName(), [etfName(e,i), e.anbieter, dn && `Depot ${dn}`].filter(Boolean).join(" – "), e.wkn||"", typLabel(e.typ), n(v), eT?n(v/eT*100):"", "", j ? "" : n(eRate(e))]));
   });
   // Spielgeld Aktien
   const aT = X.stocks.reduce((a,s)=>a+(s.wert||0),0);
@@ -2128,7 +2147,7 @@ $("expCsv").addEventListener("click", ()=>{
   // Zusammenfassung
   rows.push([]); rows.push(["Zusammenfassung","Topf","","","Wert (€)","Anteil Gesamtvermögen (%)","","Sparrate (€/Monat)"]);
   const tops = [[coreName(), cT, CORE.rate], [safeName(), sT, X.safePlan.gesamt||0],
-                [eTabName(), eT, X.etfs.reduce((a,e)=>a+e.rate,0)], ["Spielgeld Aktien", aT, 0]];
+                [eTabName(), eT, X.etfs.reduce((a,e)=>a+eRate(e),0)], ["Spielgeld Aktien", aT, 0]];
   const G = tops.reduce((a,t)=>a+t[1],0);
   tops.forEach(t=>rows.push(["Zusammenfassung", t[0], "", "", n(t[1]), G?n(t[1]/G*100):"", "", n(t[2])]));
   rows.push(["Zusammenfassung", "Gesamt", "", "", n(G), G?"100":"", "", n(tops.reduce((a,t)=>a+t[2],0))]);

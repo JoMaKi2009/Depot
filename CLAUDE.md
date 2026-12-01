@@ -165,9 +165,15 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - Nur Erfassung, kein Rebalancing. ETFs `X.etfs` mit Name, Anbieter (`anbieter`), WKN, Typ (`typ`: –/Ausschütter/
   Thesaurierer wie Reiter 1, `typLabel()`) – alle über ✎/✓ in `headItem()` –, Wert je Depot `e.w` (`{depotId: €}`) und
   **einer** Sparrate je ETF `e.rate` (nicht je Depot). Summe je ETF `eSum(e)`. Tabelle „Verteilung“ zeigt unter dem
-  Namen „WKN · Anbieter · Typ“ (`etfLabel()`). Bestehende ETFs ohne Anbieter/Typ: leer, keine Migration nötig.
+  Namen „WKN · Anbieter · Typ“ (`etfLabel()`). Bestehende ETFs ohne Anbieter/Typ werden beim Laden auf "" gesetzt
+  (sonst stand „undefined“ in der Ansicht).
+- **„wird bespart“** `e.spar` je ETF (wie Reiter 1): Feld „Sparrate (€/Monat)“ nur bei Häkchen; neue ETFs ohne Häkchen.
+  Gezählt wird nur `eRate(e)` (= `e.rate`, wenn `e.spar`) – Sparplan, Reiter 6, CSV. Häkchen aus: Betrag bleibt
+  gespeichert, zählt aber nicht. Migration: `spar` fehlt → `true`, wenn `rate` > 0.
 - Aufbau: Kopfzeile → **„Verteilung nach Depot“** (`#etfDep`, oben) → „Bestände (€)“ → **„Verteilung nach ETF“**
-  (`#etfVert`: ETF-Ring, Tabelle, Grenzwert; nur sichtbar, wenn ETFs erfasst sind).
+  (`#etfVert`: ETF-Ring, Tabelle ohne Sparraten-Spalten, Grenzwert; nur sichtbar, wenn ETFs erfasst sind) →
+  **„Sparplan“** (`#etfPlan`: „Sparrate gesamt: x € / Monat · y € / Jahr“, Tabelle ETF | € / Monat | € / Jahr | Anteil
+  nur mit besparten ETFs, **kein Ring** – so gewünscht; ℹ️-Hinweis bei Häkchen ohne Betrag; ohne Sparrate ausgeblendet).
 - **Depots** `X.etfDepots` (`[{id, name}]`, max. 5) werden über ✎ der Karte „Verteilung nach Depot“ bearbeitet
   (✎/✓ wie Zielverteilung, `buildEtfDep()`/`renderEtfDep()`): anlegen, umbenennen, entfernen (mit Rückfrage, wenn dort
   Werte stehen – die werden gelöscht); jedes Depot braucht einen Namen. Ansicht: Depot-Ring (`#ringDep`) bei mehr als
