@@ -137,6 +137,7 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - **„commit“ heißt: committen und pushen** – auf den Arbeitszweig und nach `main` (damit die App das Update bekommt).
 - Nach jedem Schritt: kurze Rückmeldung mit Screenshot (Handy-Viewport) und Ankündigung des nächsten Schritts.
 - Nach dem Push daran erinnern, in der App „Aktualisieren“ zu tippen.
+- **Antworten kurz**: aufs Wesentliche beschränken, stichwortartig.
 
 ## Stand Reiter 3 „Übersicht“ (abgeschlossen)
 - **A (fertig):** Alle Texte nutzen die aktuellen Namen aus Reiter 1/2 (`coreShort()`/`safeShort()`) statt
