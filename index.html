@@ -270,7 +270,7 @@
     <button data-tab="safe" id="navSafe"><span class="t1">Altersvorsorge</span>Risikoarm</button>
     <button data-tab="av" id="navAv"><span class="t1">Übersicht</span>Altersvorsorge</button>
     <button data-tab="etfs" id="navEtfs"><span class="t1">Spielgeld</span>ETFs</button>
-    <button data-tab="spiel"><span class="t1">Spielgeld</span>Aktien</button>
+    <button data-tab="spiel" id="navStocks"><span class="t1">Spielgeld</span>Aktien</button>
     <button data-tab="gesamt"><span class="t1">Übersicht</span>Gesamt</button>
   </nav>
 
@@ -566,19 +566,33 @@
 
   <!-- ============ SPIELGELD AKTIEN ============ -->
   <section class="tab" id="tab-spiel" data-title="Spielgeld Aktien">
-    <div class="pdf-title">Spielgeld Aktien</div>
+    <div class="pdf-title" id="pdfStocks">Spielgeld – Aktien</div>
+    <div class="tabhead" id="stockHead">
+      <div class="th-view"><div><span class="th1" id="akh1"></span><span class="th2" id="akh2"></span></div>
+        <button class="ico" id="akhEdit" title="Reiter umbenennen" aria-label="Reiter umbenennen">✎</button></div>
+      <div class="th-edit">
+        <div class="efields">
+          <label class="inl">Oberzeile<input type="text" id="stockT1" maxlength="24" placeholder="z. B. Spielgeld"></label>
+          <label class="inl">Name<input type="text" id="stockT2" maxlength="24" placeholder="z. B. Aktien"></label>
+        </div>
+        <div class="eact"><button class="ico okb" id="akhOk" title="Bestätigen (Enter)" aria-label="Bestätigen">✓</button></div>
+      </div>
+    </div>
     <p class="note" style="margin:0 0 14px">Einzelaktien – nur zur Übersicht. Name und WKN mit ✓ oder Enter bestätigen, mit ✎ wieder bearbeiten. Mit Stückzahl und Kaufkurs wird der Einstand berechnet.</p>
     <section class="card">
       <h2>Positionen (€)</h2>
       <div class="groups" id="stocks"></div>
       <button class="add" data-add="stocks">+ Aktie hinzufügen</button>
     </section>
-    <section class="card">
+    <section class="card" id="stockVert">
       <h2>Verteilung</h2>
-      <div class="bar" id="barStock"></div>
+      <div id="ringStock"></div>
       <div class="scroll"><table id="stockTable"></table></div>
-      <div class="row" style="margin-top:14px">
-        <div><label for="cap">Hinweis, wenn Spielgeld Aktien über … % vom Gesamtvermögen</label><input type="number" inputmode="decimal" id="cap" min="0" step="0.5" value="5"></div>
+    </section>
+    <section class="card" id="stockCap">
+      <h2>Obergrenze</h2>
+      <div class="row">
+        <div><label for="cap" id="lblCap">Hinweis, wenn Spielgeld Aktien über … % vom Gesamtvermögen</label><input type="number" inputmode="decimal" id="cap" min="0" step="0.5" value="5"></div>
       </div>
       <p class="note" id="capnote"></p>
     </section>
@@ -1058,10 +1072,7 @@ function renderCore(){
 const XSTORE = "depot-rechner-extra-v1";
 const X = Object.assign({
   etfs:[],                 // neue Nutzer starten leer (früher Platzhalter ETF A/B/C)
-  stocks:[
-    {name:"Aktie 1 (WKN …)", wert:0, anz:0, kauf:0},
-    {name:"Aktie 2 (WKN …)", wert:0, anz:0, kauf:0},
-  ],
+  stocks:[],               // neue Nutzer starten leer (früher Platzhalter Aktie 1/2)
   cap:5
 }, load(XSTORE));
 const PAL = ["--c2","--c3","--c4","--c5","--c6","--c7","--c1"];
@@ -1141,6 +1152,28 @@ document.addEventListener("click", ev=>{
   else if (ev.target.closest("#ethOk")) etfHeadEdit(false);
 });
 document.addEventListener("keydown", ev=>{ if (ev.key==="Enter" && (ev.target.id==="etfT1"||ev.target.id==="etfT2")){ ev.preventDefault(); etfHeadEdit(false); } });
+// Reitername Reiter 5 (frei wählbar)
+if (!X.stockTab || typeof X.stockTab !== "object") X.stockTab = {t1:"Spielgeld", t2:"Aktien"};
+const sTabName  = () => [X.stockTab.t1, X.stockTab.t2].map(x=>(x||"").trim()).filter(Boolean).join(" – ") || "Aktien";
+const sTabShort = () => (X.stockTab.t2||"").trim() || (X.stockTab.t1||"").trim() || "Aktien";
+function renderStockName(){
+  $("akh1").textContent = (X.stockTab.t1||"").trim(); $("akh2").textContent = sTabShort();
+  $("navStocks").innerHTML = `<span class="t1">${esc((X.stockTab.t1||"").trim()) || "&nbsp;"}</span>${esc(sTabShort())}`;
+  $("resetStocks").textContent = `„${sTabName()}“ zurücksetzen …`;
+  $("lblCap").textContent = `Hinweis, wenn „${sTabName()}“ über … % vom Gesamtvermögen`;
+  $("tab-spiel").dataset.title = sTabName(); if (!document.body.classList.contains("pdf-mode")) $("pdfStocks").textContent = sTabName();
+}
+$("stockT1").value = X.stockTab.t1 || ""; $("stockT2").value = X.stockTab.t2 || "";
+function stockHeadEdit(on){
+  if (!on && !$("stockT2").value.trim() && !$("stockT1").value.trim()){ $("stockT2").focus(); return; }
+  $("stockHead").classList.toggle("editing", on);
+  if (on) $("stockT2").focus(); else { touch(); renderAll(); }
+}
+document.addEventListener("click", ev=>{
+  if (ev.target.closest("#akhEdit")) stockHeadEdit(true);
+  else if (ev.target.closest("#akhOk")) stockHeadEdit(false);
+});
+document.addEventListener("keydown", ev=>{ if (ev.key==="Enter" && (ev.target.id==="stockT1"||ev.target.id==="stockT2")){ ev.preventDefault(); stockHeadEdit(false); } });
 const avName  = () => [X.avTab.t1, X.avTab.t2].map(x=>(x||"").trim()).filter(Boolean).join(" – ") || "Übersicht";
 const avShort = () => (X.avTab.t2||"").trim() || (X.avTab.t1||"").trim() || "Übersicht";
 const avLink  = () => `<a href="#" class="goto" data-goto="av">→ ${esc(avName())}</a>`;
@@ -1518,8 +1551,10 @@ function renderExtra(){
   $("resetEtfs").parentNode.style.display = X.etfs.length ? "" : "none";
   $("etfVert").style.display = $("etfCap").style.display = X.etfs.length ? "" : "none";             // ohne ETFs keine leere Verteilung
   $("resetStocks").parentNode.style.display = X.stocks.length ? "" : "none";
+  $("stockVert").style.display = $("stockCap").style.display = X.stocks.length ? "" : "none";         // ohne Aktien keine leere Verteilung
   X.safeTab = {t1:$("safeT1").value, t2:$("safeT2").value}; renderSafeName(); renderSafeZiel();
   X.etfTab = {t1:$("etfT1").value, t2:$("etfT2").value}; renderEtfName();
+  X.stockTab = {t1:$("stockT1").value, t2:$("stockT2").value}; renderStockName();
   X.avTab = {t1:$("avT1").value, t2:$("avT2").value}; renderAvName();
   save(XSTORE, X);
 
@@ -1555,7 +1590,7 @@ function renderExtra(){
   X.stocks.forEach((s,i)=>{ const el=$("ssum"+i); if(el) el.innerHTML =
     (s.einstand>0 ? `Einstand ${eur2(s.einstand)} · G/V ${gv(s)}` : (s.anz>0 && s.wert>0 ? `Kurs aktuell ${eur2(s.wert/s.anz)}` : "")); });
   const allE = X.stocks.length && X.stocks.every(s=>s.einstand>0);
-  bar("barStock", X.stocks.map((s,i)=>({l:itemName("stocks",s,i), v:s.wert, c:col(i)})));
+  ring("ringStock", X.stocks.map((s,i)=>({l:itemName("stocks",s,i), v:s.wert, c:col(i)})), "Aktie", "Aktien");
   $("stockTable").innerHTML = `<thead><tr><th>Aktie</th><th>Stück</th><th>Kaufkurs</th><th>Kurs aktuell</th><th>Wert</th><th>Anteil</th><th>Einstand</th><th>Gewinn/Verlust</th></tr></thead><tbody>` +
     X.stocks.map((s,i)=>`<tr><td><span class="dot" style="background:${col(i)}"></span>${itemLabel("stocks",s,i)}</td>
       <td>${s.anz?stk(s.anz):"–"}</td><td>${s.kauf?eur2(s.kauf):"–"}</td><td>${s.anz&&s.wert?eur2(s.wert/s.anz):"–"}</td>
@@ -1901,7 +1936,7 @@ function renderAll(){
     {l:esc(coreName()), v:CORE.total,    c:"var(--c1)"},
     {l:esc(safeName()),   v:sf.total,      c:"var(--c5)"},
     {l:esc(eTabName()),     v:ex.etfTotal,   c:"var(--c2)"},
-    {l:"Spielgeld Aktien",   v:ex.stockTotal, c:"var(--c3)"},
+    {l:esc(sTabName()),     v:ex.stockTotal, c:"var(--c3)"},
   ];
   bar("barTopf", topf); shareTable("topfTable","Topf",topf);
 
@@ -1920,7 +1955,7 @@ function renderAll(){
       ? `<span class="warn stbox">⚠️ ${base} – über deiner Grenze von ${pct(cap,1)} (${eur(lim)}), also ${eur(diff)} darüber.</span>`
       : `<span class="ok stbox">✅ ${base} – unter deiner Grenze von ${pct(cap,1)} (${eur(lim)}), noch ${eur(diff)} Luft.</span>`;
   };
-  $("capnote").innerHTML    = capNote("Spielgeld Aktien", ex.stockTotal, X.cap);
+  $("capnote").innerHTML    = capNote(esc(sTabName()), ex.stockTotal, X.cap);
   renderStand();
   // Herkunft der Sparraten anzeigen (aus Rebalancing Übersicht Altersvorsorge übernommen?)
   const A = X.avApplied, link = avLink();
@@ -2097,7 +2132,7 @@ const TAB_RESET = {
   safe:   {name:()=>safeName(), what:n=>`Alle Bausteine, Positionen, Werte, die Sparrate, der Freibetrag und der Name werden gelöscht – danach startet „${n}“ wieder mit der Vorlagenauswahl.`,
            run:()=>{ X.sg = []; X.safePlan = {gesamt:0, min:0, band:5, fine:false}; X.safeTab = {t1:"Sparplan", t2:"Sicherheitsbaustein"}; X.safeFrei = 0; }},
   etfs:   {name:()=>eTabName(),   what:()=>"Alle ETFs und ihre Werte werden gelöscht. Die Depots und der Grenzwert für den Hinweis bleiben erhalten.", run:()=>{ X.etfs = []; }},
-  stocks: {name:()=>"Spielgeld Aktien", what:()=>"Alle Aktien und ihre Werte werden gelöscht. Der Grenzwert für den Hinweis bleibt erhalten.", run:()=>{ X.stocks = []; }},
+  stocks: {name:()=>sTabName(), what:()=>"Alle Aktien und ihre Werte werden gelöscht. Der Grenzwert für den Hinweis bleibt erhalten.", run:()=>{ X.stocks = []; }},
 };
 document.addEventListener("click", ev=>{
   const b = ev.target.closest("[data-treset]"); if (!b) return;
@@ -2146,11 +2181,11 @@ $("expCsv").addEventListener("click", ()=>{
   });
   // Spielgeld Aktien
   const aT = X.stocks.reduce((a,s)=>a+(s.wert||0),0);
-  X.stocks.forEach((s,i)=>rows.push(["Spielgeld Aktien", itemName("stocks",s,i), s.wkn||"", [s.anz?`${n(s.anz)} Stück`:"", s.kauf?`Kaufkurs ${n(s.kauf)} €`:""].filter(Boolean).join(", "), n(s.wert), aT?n((s.wert||0)/aT*100):"", "", ""]));
+  X.stocks.forEach((s,i)=>rows.push([sTabName(), itemName("stocks",s,i), s.wkn||"", [s.anz?`${n(s.anz)} Stück`:"", s.kauf?`Kaufkurs ${n(s.kauf)} €`:""].filter(Boolean).join(", "), n(s.wert), aT?n((s.wert||0)/aT*100):"", "", ""]));
   // Zusammenfassung
   rows.push([]); rows.push(["Zusammenfassung","Topf","","","Wert (€)","Anteil Gesamtvermögen (%)","","Sparrate (€/Monat)"]);
   const tops = [[coreName(), cT, CORE.rate], [safeName(), sT, X.safePlan.gesamt||0],
-                [eTabName(), eT, X.etfs.reduce((a,e)=>a+eRate(e),0)], ["Spielgeld Aktien", aT, 0]];
+                [eTabName(), eT, X.etfs.reduce((a,e)=>a+eRate(e),0)], [sTabName(), aT, 0]];
   const G = tops.reduce((a,t)=>a+t[1],0);
   tops.forEach(t=>rows.push(["Zusammenfassung", t[0], "", "", n(t[1]), G?n(t[1]/G*100):"", "", n(t[2])]));
   rows.push(["Zusammenfassung", "Gesamt", "", "", n(G), G?"100":"", "", n(tops.reduce((a,t)=>a+t[2],0))]);

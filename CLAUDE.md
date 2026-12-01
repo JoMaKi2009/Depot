@@ -36,7 +36,7 @@ Sprache der App und der Kommunikation: **Deutsch**.
 2. **Risikoarm** (`#tab-safe`) – Konten und ETFs/Fonds – Name frei wählbar – *generisch überarbeitet, fertig*
 3. **Übersicht Altersvorsorge** (`#tab-av`) – Verhältnis Reiter 1 / Reiter 2, optionales Rebalancing der Gesamtrate – Name frei wählbar – *generisch überarbeitet, fertig*
 4. **Spielgeld ETFs** (`#tab-etfs`) – nur Erfassung, Depots frei festlegbar, Obergrenze – Name frei wählbar – *generisch überarbeitet, fertig*
-5. **Spielgeld Aktien** (`#tab-spiel`) – nur Erfassung, Einstand, Obergrenze
+5. **Spielgeld Aktien** (`#tab-spiel`) – nur Erfassung, Einstand, Obergrenze – Name frei wählbar – *generisch überarbeitet, fertig*
 6. **Übersicht Gesamt** (`#tab-gesamt`)
 
 Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
@@ -188,6 +188,15 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   Sparrate in der ersten Zeile des ETFs.
 - Zahlenformat: `z0()` setzt Werte, die beim Anzeigen auf 0 gerundet würden, auf 0 (kein „-0 €“ / „-0,00“ / „+0 €“).
 
+## Stand Reiter 5 „Spielgeld Aktien“ (abgeschlossen)
+- Nur Erfassung: Aktien `X.stocks` mit Name, WKN (✎/✓ in `headItem()`), Wert, Stück, Kaufkurs → Einstand, G/V.
+  Kein Depot, keine Sparrate je Aktie (bewusst weggelassen).
+- Reitername `X.stockTab` (t1/t2, Start „Spielgeld / Aktien“) über ✎ (`sTabName()`/`sTabShort()`/`renderStockName()`,
+  IDs `#stockHead`, `#akh1/#akh2`, `#akhEdit/#akhOk`); wirkt auf Reiterleiste, PDF, Zurücksetzen-Link,
+  Grenzwert-Hinweis, CSV und Reiter 6 (Topf).
+- Neue Nutzer starten leer („Noch keine Aktien erfasst“) – früher Platzhalter „Aktie 1/2“.
+- Aufbau: Kopfzeile → „Positionen (€)“ → **„Verteilung“** (`#stockVert`: Ring `#ringStock`, Mitte „x Aktien“, Tabelle)
+  → **„Obergrenze“** (`#stockCap`: `X.cap`, `#capnote`) → Zurücksetzen-Link. Verteilung/Obergrenze nur mit Aktien.
+
 ## Nächster Schritt
-Reiter 5 „Spielgeld Aktien“ analysieren (fester Name „Spielgeld Aktien“, Platzhalter „Aktie 1/2“ für neue Nutzer,
-fester Name auch in Reiter 6, CSV und Grenzwert-Hinweis).
+Reiter 6 „Übersicht Gesamt“ analysieren (u. a. fester Text „Anteil Spielgeld“ in den Kennzahlen).
