@@ -118,7 +118,9 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 ## UI-Konventionen
 - Zielverteilung in Reiter 1/2/3 als **Ring** (`ring()`): Segmente mit 2px Lücke, Mitte „x Bausteine“, Legende mit Name + %; kein Toleranzband-Text (steht nur im Sparplan).
   Ist-Verteilung in Reiter 1/2/3 ebenfalls als Ring (Ist %), darunter „Toleranzband ± x pp je Baustein.“ (`ring(..., note)`).
-  Verteilung in Reiter 4 ebenfalls als Ring (`#ringEtf`, Mitte „x ETFs“, Summe je ETF über alle Depots).
+  Verteilung in Reiter 4 ebenfalls als Ring (`#ringEtf`, Mitte „x ETFs“, Summe je ETF über alle Depots); bei mehr als
+  einem Depot zusätzlich Ring „Nach Depot“ (`#ringDep`, Farben wie die Depot-Schilder `col(di+4)`), dann mit Überschriften
+  „Nach ETF“ / „Nach Depot“ (`.rsub`).
   Sparrate-Aufteilung (Reiter 3) und Gesamtübersicht bleiben Balken (`bar()`).
 - Bearbeiten-Muster: Ansicht mit ✎ → Felder → ✓ oder Enter bestätigt.
 - Hinweis-Farben einheitlich: grün ✅ = in Ordnung, orange ⚠️ = Handlungsbedarf, blau ℹ️ = Info

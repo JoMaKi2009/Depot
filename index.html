@@ -184,6 +184,8 @@
   .dp-view{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
   .dp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px}
   .dp-chip .dot{margin:0}
+  .rsub{margin:4px 0 6px;font-size:14px;font-weight:600}
+  .rsub.dep{margin-top:18px}
   #tab-safe.setup > section:not(#safeSetup), #tab-safe.setup > #safeNote, #tab-safe.setup > .tabhead{display:none !important}
   .stbox{display:block;border:1px solid;border-radius:8px;padding:10px 12px;color:var(--text);font-weight:400}
   .stbox.ok{background:var(--okbg);border-color:var(--okline)}
@@ -538,7 +540,9 @@
     </section>
     <section class="card" id="etfVert">
       <h2>Verteilung</h2>
+      <div id="etfDepRing"><h3 class="rsub">Nach ETF</h3></div>
       <div id="ringEtf"></div>
+      <div id="etfDepRing2"><h3 class="rsub dep">Nach Depot</h3><div id="ringDep"></div></div>
       <div class="scroll"><table id="xetfTable"></table></div>
       <div class="row" style="margin-top:14px">
         <div><label for="capEtf" id="lblCapEtf">Hinweis, wenn Spielgeld ETFs über … % vom Gesamtvermögen</label><input type="number" inputmode="decimal" id="capEtf" min="0" step="0.5" value="10"></div>
@@ -1507,6 +1511,11 @@ function renderExtra(){
   const tot = X.etfs.reduce((a,e)=>a+eSum(e),0), tr = X.etfs.reduce((a,e)=>a+e.rate,0);
   X.etfs.forEach((e,i)=>{ const el=$("xsum"+i); if(el) el.textContent = multi ? "Summe "+eur(eSum(e)) : ""; });
   ring("ringEtf", X.etfs.map((e,i)=>({l:etfName(e,i), v:eSum(e), c:col(i)})), "ETF", "ETFs");
+  // zweiter Ring nach Depot – nur bei mehr als einem Depot mit Werten; Farben wie die Depot-Schilder
+  const depParts = DEP.map((d,di)=>({l:depName(d,di), v:X.etfs.reduce((a,e)=>a+dv(e,d),0), c:col(di+4)}));
+  const showDep = multi && tot > 0;
+  $("etfDepRing").style.display = $("etfDepRing2").style.display = showDep ? "" : "none";
+  if (showDep) ring("ringDep", depParts, "Depot", "Depots"); else $("ringDep").innerHTML = "";
   $("xetfTable").innerHTML = `<thead><tr><th>ETF</th>${multi ? DEP.map((d,di)=>`<th>${esc(depName(d,di))}</th>`).join("") : ""}<th>${multi?"Summe":"Wert"}</th><th>Anteil</th><th>Sparrate</th><th>Anteil Sparrate</th></tr></thead><tbody>` +
     X.etfs.map((e,i)=>{ const s=eSum(e); return `<tr><td><span class="dot" style="background:${col(i)}"></span>${etfLabel(e,i)}</td>
       ${multi ? DEP.map(d=>`<td>${eur(dv(e,d))}</td>`).join("") : ""}<td>${eur(s)}</td><td><strong>${tot?pct(s/tot*100,1):"–"}</strong></td>
