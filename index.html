@@ -186,7 +186,6 @@
   .dp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:14px}
   .dp-chip .dot{margin:0}
   .rsub{margin:4px 0 6px;font-size:14px;font-weight:600}
-  .rsub.dep{margin-top:18px}
   #tab-safe.setup > section:not(#safeSetup), #tab-safe.setup > #safeNote, #tab-safe.setup > .tabhead{display:none !important}
   .stbox{display:block;border:1px solid;border-radius:8px;padding:10px 12px;color:var(--text);font-weight:400}
   .stbox.ok{background:var(--okbg);border-color:var(--okline)}
@@ -523,12 +522,16 @@
         <div class="eact"><button class="ico okb" id="ethOk" title="Bestätigen (Enter)" aria-label="Bestätigen">✓</button></div>
       </div>
     </div>
-    <p class="note" style="margin:0 0 14px">Nur erfassen und Verteilung ansehen – kein Rebalancing. Depots und ETFs mit ✎ bearbeiten, mit ✓ oder Enter bestätigen.</p>
+    <p class="note" style="margin:0 0 14px">Nur erfassen und Verteilung ansehen – kein Rebalancing. Depots mit ✎ bei „Verteilung nach Depot“, ETFs mit ✎ in ihrer Karte bearbeiten, mit ✓ oder Enter bestätigen.</p>
     <section class="card zv-card" id="etfDep">
-      <div class="zv-head"><h2>Depots</h2>
+      <div class="zv-head"><h2>Verteilung nach Depot</h2>
         <button class="ico" id="etfDepEdit" title="Depots bearbeiten" aria-label="Depots bearbeiten">✎</button></div>
-      <div class="zv-view"><div class="dp-view" id="etfDepView"></div><p class="note" id="etfDepTxt"></p></div>
+      <div class="zv-view">
+        <div id="etfDepChips"><div class="dp-view" id="etfDepView"></div><p class="note" id="etfDepTxt"></p></div>
+        <div id="etfDepRing2"><div id="ringDep"></div></div>
+      </div>
       <div class="zv-edit">
+        <h3 class="rsub">Depots</h3>
         <div class="zv-list dp" id="etfDepList"></div>
         <div class="zv-foot"><p class="note" id="etfDepHint"></p>
           <button class="ico okb" id="etfDepOk" title="Bestätigen (Enter)" aria-label="Bestätigen">✓</button></div>
@@ -540,9 +543,7 @@
       <button class="add" data-add="etfs">+ ETF hinzufügen</button>
     </section>
     <section class="card" id="etfVert">
-      <h2>Verteilung</h2>
-      <div id="etfDepRing2"><h3 class="rsub">Nach Depot</h3><div id="ringDep"></div></div>
-      <div id="etfDepRing"><h3 class="rsub dep">Nach ETF</h3></div>
+      <h2>Verteilung nach ETF</h2>
       <div id="ringEtf"></div>
       <div class="scroll"><table id="xetfTable"></table></div>
       <div class="row" style="margin-top:14px">
@@ -1220,7 +1221,8 @@ function buildEtfDep(){
 }
 function renderEtfDep(){
   $("etfDepView").innerHTML = X.etfDepots.map((d,di)=>`<span class="dp-chip"><span class="dot" style="background:${dcol(di)}"></span>${esc(depName(d,di))}</span>`).join("");
-  $("etfDepTxt").textContent = X.etfDepots.length === 1 ? "Für jeden ETF wird ein Wert erfasst. Weitere Depots mit ✎ hinzufügen." : "Für jeden ETF wird der Wert je Depot erfasst.";
+  $("etfDepTxt").textContent = X.etfDepots.length === 1 ? "Für jeden ETF wird ein Wert erfasst. Weitere Depots mit ✎ hinzufügen."
+                                                          : "Für jeden ETF wird der Wert je Depot erfasst. Depots mit ✎ hinzufügen, umbenennen oder entfernen.";
   const miss = X.etfDepots.some(d=>!(d.name||"").trim());
   $("etfDepHint").innerHTML = miss ? `<span class="warn">Bitte jedem Depot einen Namen geben.</span>` : "";
 }
@@ -1516,7 +1518,8 @@ function renderExtra(){
   // zweiter Ring nach Depot – nur bei mehr als einem Depot mit Werten; Farben wie die Depot-Schilder
   const depParts = DEP.map((d,di)=>({l:depName(d,di), v:X.etfs.reduce((a,e)=>a+dv(e,d),0), c:dcol(di)}));
   const showDep = multi && tot > 0;
-  $("etfDepRing").style.display = $("etfDepRing2").style.display = showDep ? "" : "none";
+  $("etfDepRing2").style.display = showDep ? "" : "none";
+  $("etfDepChips").style.display = showDep ? "none" : "";          // ohne Depot-Ring: Depots als Schilder zeigen
   if (showDep) ring("ringDep", depParts, "Depot", "Depots"); else $("ringDep").innerHTML = "";
   $("xetfTable").innerHTML = `<thead><tr><th>ETF</th>${multi ? DEP.map((d,di)=>`<th>${esc(depName(d,di))}</th>`).join("") : ""}<th>${multi?"Summe":"Wert"}</th><th>Anteil</th><th>Sparrate</th><th>Anteil Sparrate</th></tr></thead><tbody>` +
     X.etfs.map((e,i)=>{ const s=eSum(e); return `<tr><td><span class="dot" style="background:${col(i)}"></span>${etfLabel(e,i)}</td>

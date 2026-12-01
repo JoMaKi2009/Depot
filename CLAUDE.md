@@ -118,11 +118,11 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 ## UI-Konventionen
 - Zielverteilung in Reiter 1/2/3 als **Ring** (`ring()`): Segmente mit 2px Lücke, Mitte „x Bausteine“, Legende mit Name + %; kein Toleranzband-Text (steht nur im Sparplan).
   Ist-Verteilung in Reiter 1/2/3 ebenfalls als Ring (Ist %), darunter „Toleranzband ± x pp je Baustein.“ (`ring(..., note)`).
-  Verteilung in Reiter 4 ebenfalls als Ring (`#ringEtf`, Mitte „x ETFs“, Summe je ETF über alle Depots); bei mehr als
-  einem Depot **zuerst** Ring „Nach Depot“ (`#ringDep`), darunter „Nach ETF“, mit Überschriften (`.rsub`).
+  Verteilung in Reiter 4 ebenfalls als Ring: „Verteilung nach Depot“ (`#ringDep`, oben im Reiter, nur bei mehr als einem
+  Depot) und „Verteilung nach ETF“ (`#ringEtf`, unten nach den Beständen, Mitte „x ETFs“, Summe je ETF über alle Depots).
   Depots haben eine **eigene Farbpalette** `--d1`…`--d5` (`dcol()`; Magenta, Hellgrün, Anthrazit, Orange, Rot – je für
   hell, dunkel und PDF), die nie mit den ETF-/Baustein-Farben `--c1`…`--c7` (`col()`) übereinstimmt; gilt auch für die
-  Depot-Schilder in der Karte „Depots“.
+  Depot-Schilder.
   Sparrate-Aufteilung (Reiter 3) und Gesamtübersicht bleiben Balken (`bar()`).
 - Bearbeiten-Muster: Ansicht mit ✎ → Felder → ✓ oder Enter bestätigt.
 - Hinweis-Farben einheitlich: grün ✅ = in Ordnung, orange ⚠️ = Handlungsbedarf, blau ℹ️ = Info
@@ -166,11 +166,14 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   Thesaurierer wie Reiter 1, `typLabel()`) – alle über ✎/✓ in `headItem()` –, Wert je Depot `e.w` (`{depotId: €}`) und
   **einer** Sparrate je ETF `e.rate` (nicht je Depot). Summe je ETF `eSum(e)`. Tabelle „Verteilung“ zeigt unter dem
   Namen „WKN · Anbieter · Typ“ (`etfLabel()`). Bestehende ETFs ohne Anbieter/Typ: leer, keine Migration nötig.
-- **Depots** `X.etfDepots` (`[{id, name}]`, max. 5) in der Karte „Depots“ (`#etfDep`, ✎/✓ wie Zielverteilung,
-  `buildEtfDep()`/`renderEtfDep()`): anlegen, umbenennen, entfernen (mit Rückfrage, wenn dort Werte stehen – die
-  werden gelöscht); jedes Depot braucht einen Namen. Bei nur einem Depot keine Depot-Spalten, nur „Wert“.
+- Aufbau: Kopfzeile → **„Verteilung nach Depot“** (`#etfDep`, oben) → „Bestände (€)“ → **„Verteilung nach ETF“**
+  (`#etfVert`: ETF-Ring, Tabelle, Grenzwert; nur sichtbar, wenn ETFs erfasst sind).
+- **Depots** `X.etfDepots` (`[{id, name}]`, max. 5) werden über ✎ der Karte „Verteilung nach Depot“ bearbeitet
+  (✎/✓ wie Zielverteilung, `buildEtfDep()`/`renderEtfDep()`): anlegen, umbenennen, entfernen (mit Rückfrage, wenn dort
+  Werte stehen – die werden gelöscht); jedes Depot braucht einen Namen. Ansicht: Depot-Ring (`#ringDep`) bei mehr als
+  einem Depot mit Werten, sonst Depot-Schilder (`#etfDepChips`) mit Hinweis. Bei nur einem Depot keine Depot-Spalten, nur „Wert“.
 - Migration: alte Felder `comd`/`scal` → Depots „comdirect“ (`dA`) und „Scalable“ (`dB`), nur bei gespeicherten Daten.
-  Neue Nutzer: ein Depot „Depot“, keine ETFs (keine Platzhalter mehr); Karte „Verteilung“ (`#etfVert`) erst mit ETFs.
+  Neue Nutzer: ein Depot „Depot“, keine ETFs (keine Platzhalter mehr); Karte „Verteilung nach ETF“ (`#etfVert`) erst mit ETFs.
 - Reitername `X.etfTab` (t1/t2, Start „Spielgeld / ETFs“) über ✎ (`eTabName()`/`eTabShort()`/`renderEtfName()`);
   wirkt auf Reiterleiste, PDF, Zurücksetzen-Link, Grenzwert-Hinweis, CSV und Reiter 6 (Topf, Sparplan).
 - CSV wie Reiter 1: eine Zeile je ETF und Depot mit Wert, Position „Name – Anbieter – Depot …“, Art = Typ,
