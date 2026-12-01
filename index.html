@@ -2167,6 +2167,12 @@ if ("serviceWorker" in navigator && location.protocol !== "file:"){
       const w = reg.installing;
       w.addEventListener("statechange", ()=>{ if (w.state === "installed" && navigator.serviceWorker.controller) show(w); });
     });
+    // Android lässt die App oft tagelang im Hintergrund – beim Zurückholen erneut nach einer neuen Version sehen
+    let lastChk = Date.now();
+    document.addEventListener("visibilitychange", ()=>{
+      if (document.visibilityState !== "visible" || !navigator.onLine || Date.now() - lastChk < 60000) return;
+      lastChk = Date.now(); reg.update().catch(()=>{});
+    });
   }).catch(()=>{});
   let reloaded = false; const hadCtrl = !!navigator.serviceWorker.controller;   // nur nach einem Update neu laden
   navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if (hadCtrl && !reloaded){ reloaded = true; location.reload(); } });
