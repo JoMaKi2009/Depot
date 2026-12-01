@@ -1169,19 +1169,25 @@ const subLabel  = (k,e) => k==="safe" ? (e.art==="anl" ? "WKN" : "Anbieter") : S
 const itemName  = (k,e,i) => e.name || `${WHAT[k]} ${i+1}`;
 const itemLabel = (k,e,i) => esc(itemName(k,e,i)) + (e.wkn ? `<span class="wk">${esc(e.wkn)}</span>` : "");
 const etfName  = (e,i) => itemName("etfs",e,i);
-const etfLabel = (e,i) => itemLabel("etfs",e,i);
+const etfLabel = (e,i) => { const sub = [e.wkn, e.anbieter, typLabel(e.typ)].map(x=>(x||"").trim()).filter(Boolean).map(esc).join(" · ");
+  return esc(etfName(e,i)) + (sub ? `<span class="wk">${sub}</span>` : ""); };
 
 function headItem(k,i,e){
   const L = e.locked, w = WHAT[k], s2 = subLabel(k,e), c2 = s2==="WKN" ? "wkn" : "";
+  const a = `data-k="${k}" data-i="${i}"`, isEtf = k==="etfs";       // Reiter 4: zusätzlich Anbieter und Typ (wie Reiter 1)
   const fields = L
     ? `<div class="inl"><span>Name</span><span class="rov name">${esc(e.name)}</span></div>
-       <div class="inl"><span>${s2}</span><span class="rov ${c2}">${esc(e.wkn)||"–"}</span></div>`
-    : `<label class="inl">Name<input type="text" class="name" data-k="${k}" data-i="${i}" data-f="name" value="${esc(e.name)}" placeholder="${PH[k]}"></label>
-       <label class="inl">${s2}<input type="text" class="${c2}" data-k="${k}" data-i="${i}" data-f="wkn" value="${esc(e.wkn)}" placeholder="${s2}" maxlength="${c2?12:40}"></label>`;
+       ${isEtf ? `<div class="inl"><span>Anbieter</span><span class="rov">${esc(e.anbieter)||"–"}</span></div>` : ""}
+       <div class="inl"><span>${s2}</span><span class="rov ${c2}">${esc(e.wkn)||"–"}</span></div>
+       ${isEtf ? `<div class="inl"><span>Typ</span><span class="rov">${typLabel(e.typ)||"–"}</span></div>` : ""}`
+    : `<label class="inl">Name<input type="text" class="name" ${a} data-f="name" value="${esc(e.name)}" placeholder="${PH[k]}"></label>
+       ${isEtf ? `<label class="inl">Anbieter<input type="text" ${a} data-f="anbieter" value="${esc(e.anbieter)}" placeholder="ETF-Anbieter, z. B. iShares"></label>` : ""}
+       <label class="inl">${s2}<input type="text" class="${c2}" ${a} data-f="wkn" value="${esc(e.wkn)}" placeholder="${s2}" maxlength="${c2?12:40}"></label>
+       ${isEtf ? `<label class="inl">Typ<select ${a} data-f="typ"><option value=""${!e.typ?" selected":""}>– keine Angabe</option><option value="dist"${e.typ==="dist"?" selected":""}>Ausschütter</option><option value="acc"${e.typ==="acc"?" selected":""}>Thesaurierer</option></select></label>` : ""}`;
   return `<div class="ehead"><span class="dot" style="background:${col(i + (k==="safe"?3:0))}"></span>
     <div class="efields">${fields}</div>
     <div class="eact">${L
-      ? `<button class="ico" data-edit="${k}:${i}" title="Name/WKN bearbeiten" aria-label="Bearbeiten">✎</button>`
+      ? `<button class="ico" data-edit="${k}:${i}" title="${isEtf?"Name, Anbieter, WKN, Typ":"Name/WKN"} bearbeiten" aria-label="Bearbeiten">✎</button>`
       : `<button class="ico okb" data-lock="${k}:${i}" title="Bestätigen (Enter)" aria-label="Bestätigen">✓</button>
          <button class="del" data-del="${k}" data-i="${i}" title="${w} entfernen" aria-label="${w} entfernen">×</button>`}
     </div></div>`;
@@ -1934,6 +1940,8 @@ document.addEventListener("input", e=>{
   if (k){
     const item = X[k][+t.dataset.i], f = t.dataset.f;
     if (f==="name") item.name = t.value;
+    else if (f==="anbieter") item.anbieter = t.value;
+    else if (f==="typ") item.typ = t.value;
     else if (f==="spar"){ item.spar = t.checked; t.closest(".cetf")?.classList.toggle("sp", item.spar); }
     else if (f==="art"){ item.art = t.value; if (item.art==="anl") item.wkn = (item.wkn||"").toUpperCase().trim(); buildSafe(); }
     else if (f==="wkn") item.wkn = subLabel(k,item)==="WKN" ? t.value.toUpperCase().trim() : t.value;
@@ -1951,7 +1959,7 @@ function setLock(k, i, on){
 }
 document.addEventListener("keydown", e=>{
   const t = e.target;
-  if (e.key==="Enter" && t.dataset.k && (t.dataset.f==="name"||t.dataset.f==="wkn")){
+  if (e.key==="Enter" && t.dataset.k && (t.dataset.f==="name"||t.dataset.f==="wkn"||t.dataset.f==="anbieter")){
     e.preventDefault(); setLock(t.dataset.k, +t.dataset.i, true);
   }
 });
@@ -1963,7 +1971,7 @@ document.addEventListener("click", e=>{
   if (add){
     const k = add.dataset.add;
     const NEW = {
-      etfs:  {name:"", wkn:"", w:{}, rate:0, locked:false},
+      etfs:  {name:"", anbieter:"", wkn:"", typ:"", w:{}, rate:0, locked:false},
       stocks:{name:"", wkn:"", wert:0, anz:0, kauf:0, locked:false},
     };
     X[k].push(NEW[k]);
@@ -2098,7 +2106,7 @@ $("expCsv").addEventListener("click", ()=>{
   const eT = X.etfs.reduce((a,e)=>a+eSum(e),0);
   X.etfs.forEach((e,i)=>{     // eine Zeile je Depot mit Wert; Sparrate in der ersten Zeile
     const ds = X.etfDepots.map((d,di)=>[depName(d,di), +(e.w||{})[d.id]||0]).filter(([,v])=>v>0);
-    (ds.length ? ds : [["",0]]).forEach(([dn,v],j)=>rows.push([eTabName(), etfName(e,i), e.wkn||"", dn && `Depot ${dn}`, n(v), eT?n(v/eT*100):"", "", j ? "" : n(e.rate)]));
+    (ds.length ? ds : [["",0]]).forEach(([dn,v],j)=>rows.push([eTabName(), [etfName(e,i), e.anbieter, dn && `Depot ${dn}`].filter(Boolean).join(" – "), e.wkn||"", typLabel(e.typ), n(v), eT?n(v/eT*100):"", "", j ? "" : n(e.rate)]));
   });
   // Spielgeld Aktien
   const aT = X.stocks.reduce((a,s)=>a+(s.wert||0),0);

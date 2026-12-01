@@ -157,8 +157,10 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   Ist-Verteilung und Sparrate-Aufteilung (`.av-hide`) aus; Fazit zeigt ℹ️-Hinweis mit Links zu Reiter 1/2.
 
 ## Stand Reiter 4 „Spielgeld ETFs“ (abgeschlossen)
-- Nur Erfassung, kein Rebalancing. ETFs `X.etfs` mit Name, WKN (✎/✓), Wert je Depot `e.w` (`{depotId: €}`) und
-  **einer** Sparrate je ETF `e.rate` (nicht je Depot). Summe je ETF `eSum(e)`.
+- Nur Erfassung, kein Rebalancing. ETFs `X.etfs` mit Name, Anbieter (`anbieter`), WKN, Typ (`typ`: –/Ausschütter/
+  Thesaurierer wie Reiter 1, `typLabel()`) – alle über ✎/✓ in `headItem()` –, Wert je Depot `e.w` (`{depotId: €}`) und
+  **einer** Sparrate je ETF `e.rate` (nicht je Depot). Summe je ETF `eSum(e)`. Tabelle „Verteilung“ zeigt unter dem
+  Namen „WKN · Anbieter · Typ“ (`etfLabel()`). Bestehende ETFs ohne Anbieter/Typ: leer, keine Migration nötig.
 - **Depots** `X.etfDepots` (`[{id, name}]`, max. 5) in der Karte „Depots“ (`#etfDep`, ✎/✓ wie Zielverteilung,
   `buildEtfDep()`/`renderEtfDep()`): anlegen, umbenennen, entfernen (mit Rückfrage, wenn dort Werte stehen – die
   werden gelöscht); jedes Depot braucht einen Namen. Bei nur einem Depot keine Depot-Spalten, nur „Wert“.
@@ -166,7 +168,8 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   Neue Nutzer: ein Depot „Depot“, keine ETFs (keine Platzhalter mehr); Karte „Verteilung“ (`#etfVert`) erst mit ETFs.
 - Reitername `X.etfTab` (t1/t2, Start „Spielgeld / ETFs“) über ✎ (`eTabName()`/`eTabShort()`/`renderEtfName()`);
   wirkt auf Reiterleiste, PDF, Zurücksetzen-Link, Grenzwert-Hinweis, CSV und Reiter 6 (Topf, Sparplan).
-- CSV: eine Zeile je ETF und Depot mit Wert (Spalte „Art“ = „Depot …“), Sparrate in der ersten Zeile des ETFs.
+- CSV wie Reiter 1: eine Zeile je ETF und Depot mit Wert, Position „Name – Anbieter – Depot …“, Art = Typ,
+  Sparrate in der ersten Zeile des ETFs.
 - Zahlenformat: `z0()` setzt Werte, die beim Anzeigen auf 0 gerundet würden, auf 0 (kein „-0 €“ / „-0,00“ / „+0 €“).
 
 ## Nächster Schritt
