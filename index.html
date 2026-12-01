@@ -538,7 +538,7 @@
     </section>
     <section class="card" id="etfVert">
       <h2>Verteilung</h2>
-      <div class="bar" id="barEtf"></div>
+      <div id="ringEtf"></div>
       <div class="scroll"><table id="xetfTable"></table></div>
       <div class="row" style="margin-top:14px">
         <div><label for="capEtf" id="lblCapEtf">Hinweis, wenn Spielgeld ETFs über … % vom Gesamtvermögen</label><input type="number" inputmode="decimal" id="capEtf" min="0" step="0.5" value="10"></div>
@@ -1506,7 +1506,7 @@ function renderExtra(){
   const dv = (e,d) => +(e.w||{})[d.id] || 0;
   const tot = X.etfs.reduce((a,e)=>a+eSum(e),0), tr = X.etfs.reduce((a,e)=>a+e.rate,0);
   X.etfs.forEach((e,i)=>{ const el=$("xsum"+i); if(el) el.textContent = multi ? "Summe "+eur(eSum(e)) : ""; });
-  bar("barEtf", X.etfs.map((e,i)=>({l:etfName(e,i), v:eSum(e), c:col(i)})));
+  ring("ringEtf", X.etfs.map((e,i)=>({l:etfName(e,i), v:eSum(e), c:col(i)})), "ETF", "ETFs");
   $("xetfTable").innerHTML = `<thead><tr><th>ETF</th>${multi ? DEP.map((d,di)=>`<th>${esc(depName(d,di))}</th>`).join("") : ""}<th>${multi?"Summe":"Wert"}</th><th>Anteil</th><th>Sparrate</th><th>Anteil Sparrate</th></tr></thead><tbody>` +
     X.etfs.map((e,i)=>{ const s=eSum(e); return `<tr><td><span class="dot" style="background:${col(i)}"></span>${etfLabel(e,i)}</td>
       ${multi ? DEP.map(d=>`<td>${eur(dv(e,d))}</td>`).join("") : ""}<td>${eur(s)}</td><td><strong>${tot?pct(s/tot*100,1):"–"}</strong></td>
