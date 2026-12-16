@@ -7,6 +7,10 @@ Sprache der App und der Kommunikation: **Deutsch**.
 ## Wichtig: Datenschutz
 - Das Repository ist **öffentlich**. Niemals echte Depotwerte, Kontostände, Sparraten oder
   persönliche Daten in Code, Vorbelegungen, Tests oder Commit-Nachrichten schreiben.
+- Das Repository muss **öffentlich bleiben**: Mit kostenlosem GitHub-Konto schaltet GitHub Pages bei einem privaten
+  Repository ab – die App bekommt dann keine Updates mehr (Dez. 2026 passiert, Version blieb auf altem Stand).
+  Prüfen: `gh api repos/JoMaKi2009/Depot --jq '{has_pages,visibility}'` und ob nach dem Push ein Lauf
+  „pages build and deployment“ erscheint (`actions/runs`).
 - Alle Nutzerdaten liegen nur im `localStorage` des jeweiligen Geräts. Übertragung zwischen
   Geräten nur über Export/Import (JSON). Kein Server, keine externen Requests.
 
