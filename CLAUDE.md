@@ -73,7 +73,7 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   (`buildCoreZiel()`/`renderCoreZiel()`): Ziel % je Baustein nur dort, vom festgelegten Ziel abweichende Felder orange,
   Bestätigen nur bei 100 %. Warnkarte „Als neues Ziel festlegen / zurücksetzen“ bleibt. Baustein-Karten ohne Ziel.
   **Bausteine werden dort angelegt:** je Zeile Name + Ziel % + ×, „+ Baustein hinzufügen“ (`#czAdd`, max. 8);
-  Bestätigen nur mit Namen für alle. Karten „Aktuelle Werte“ übernehmen den Namen (kein Namensfeld, kein ×,
+  Bestätigen nur mit Namen für alle. Karten in „Bestände (€)“ übernehmen den Namen (kein Namensfeld, kein ×,
   kein „+ Baustein“ mehr unten) – dort nur noch ETFs. Vorlage „Leer“ öffnet die Zielverteilung.
 - `CS.zielRef` wird in `loadCore()` aus dem Speicher übernommen (fehlte früher – Ziel ging beim Neuladen verloren).
 
@@ -103,11 +103,11 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   entfernt, ehemalige ETF-Positionen ohne Zins; Baustein-Name → Produkt (Konto/Tagesgeld → `tg`, Etf/ETF / Fonds/
   Anleihen-ETF → `aetf`, Festgeld → `fg`, Anleihen → `anl`, sonst `sonst` mit Namen; doppelte → `sonst`);
   bei Tagesgeld/Festgeld wird der bisherige Anbieter (`wkn`) als Bank in `name` übernommen.
-- **Zielverteilung** (`#safeZiel`, Karte vor „Bausteine & Positionen“) mit ✎/✓: Ziel % je Baustein **nur dort**
+- **Zielverteilung** (`#safeZiel`, Karte vor „Bestände (€)“) mit ✎/✓: Ziel % je Baustein **nur dort**
   (`buildSafeZiel()`/`renderSafeZiel()`), Summe live, Bestätigen nur bei 100 %; Hinweis bei Summe ≠ 100 % und bei
   Bausteinen mit 0 %. Baustein-Karten zeigen kein Ziel mehr. In der Vorlagenauswahl ausgeblendet.
   **Bausteine werden dort angelegt** wie Reiter 1: Produkt + Ziel % + ×, „+ Baustein hinzufügen“ (`#szAdd`);
-  Karten „Bausteine & Positionen“ ohne Namensfeld/×/„+ Baustein“ – dort nur Positionen. Vorlage „Leer“ öffnet die Zielverteilung.
+  Karten in „Bestände (€)“ ohne Namensfeld/×/„+ Baustein“ – dort nur Positionen. Vorlage „Leer“ öffnet die Zielverteilung.
 - Steuer auf Zinsen fest 26,375 % (nur Info, kein Eingabefeld); Freibetrag `X.safeFrei` (leer = 0).
 
 ## Info-Reiter und Zurücksetzen
@@ -120,6 +120,7 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - Reiter Info erscheint nicht im PDF/Druck.
 
 ## UI-Konventionen
+- Karte mit den erfassten Werten heißt in Reiter 1, 2, 4, 5 einheitlich **„Bestände (€)“**.
 - Zielverteilung in Reiter 1/2/3 als **Ring** (`ring()`): Segmente mit 2px Lücke, Mitte „x Bausteine“, Legende mit Name + %; kein Toleranzband-Text (steht nur im Sparplan).
   Ist-Verteilung in Reiter 1/2/3 ebenfalls als Ring (Ist %), darunter „Toleranzband ± x pp je Baustein.“ (`ring(..., note)`).
   Verteilung in Reiter 4 ebenfalls als Ring: „Verteilung nach Depot“ (`#ringDep`, oben im Reiter, nur bei mehr als einem
@@ -199,7 +200,7 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   IDs `#stockHead`, `#akh1/#akh2`, `#akhEdit/#akhOk`); wirkt auf Reiterleiste, PDF, Zurücksetzen-Link,
   Grenzwert-Hinweis, CSV und Reiter 6 (Topf).
 - Neue Nutzer starten leer („Noch keine Aktien erfasst“) – früher Platzhalter „Aktie 1/2“.
-- Aufbau: Kopfzeile → „Positionen (€)“ → **„Verteilung“** (`#stockVert`: Ring `#ringStock`, Mitte „x Aktien“, Tabelle)
+- Aufbau: Kopfzeile → „Bestände (€)“ → **„Verteilung“** (`#stockVert`: Ring `#ringStock`, Mitte „x Aktien“, Tabelle)
   → **„Obergrenze“** (`#stockCap`: `X.cap`, `#capnote`) → Zurücksetzen-Link. Verteilung/Obergrenze nur mit Aktien.
 
 ## Stand Reiter 6 „Übersicht Gesamt“ (abgeschlossen)
@@ -219,5 +220,5 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 Alle Reiter generisch überarbeitet. Offen:
 1. **Reiter 4:** Karte „Verteilung nach ETF“ (`#etfVert`, Ring `#ringEtf`) nach oben holen – so wie die Ringe in
    Reiter 1/2 oben stehen. Vorher klären: über oder unter „Verteilung nach Depot“ (`#etfDep`)?
-2. **Reiter 5:** Karte „Verteilung“ (`#stockVert`, Ring `#ringStock`) ebenso nach oben, vor „Positionen (€)“.
+2. **Reiter 5:** Karte „Verteilung“ (`#stockVert`, Ring `#ringStock`) ebenso nach oben, vor „Bestände (€)“.
 Danach die Abschnitte „Stand Reiter 4/5“ (Aufbau) anpassen.
