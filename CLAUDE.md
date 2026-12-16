@@ -215,5 +215,9 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   je Zeile ✅/⚠️, ⚠️ zuerst (Karte wird nach erstem Zeichen eingefärbt); ohne gesetzte Grenze ausgeblendet.
 - **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
-## Nächster Schritt
-Alle Reiter generisch überarbeitet. Nächstes Thema mit Nutzerin/Nutzer klären.
+## Nächster Schritt (To-do für die nächsten Sitzungen)
+Alle Reiter generisch überarbeitet. Offen:
+1. **Reiter 4:** Karte „Verteilung nach ETF“ (`#etfVert`, Ring `#ringEtf`) nach oben holen – so wie die Ringe in
+   Reiter 1/2 oben stehen. Vorher klären: über oder unter „Verteilung nach Depot“ (`#etfDep`)?
+2. **Reiter 5:** Karte „Verteilung“ (`#stockVert`, Ring `#ringStock`) ebenso nach oben, vor „Positionen (€)“.
+Danach die Abschnitte „Stand Reiter 4/5“ (Aufbau) anpassen.
