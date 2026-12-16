@@ -478,7 +478,7 @@
       </div>
     </section>
     <section class="card av-hide">
-      <h2>Ist-Verteilung Vermögen</h2>
+      <h2>Ist-Verteilung</h2>
       <div id="ringMix"></div>
       <div class="scroll"><table id="mixTable"></table></div>
     </section>
@@ -1865,7 +1865,7 @@ function renderAll(){
   $("avRebTxt").innerHTML = `Rebalancing: Gesamtsparrate auf ${nA} / ${nB} aufteilen`;
   $("avApplyNote").innerHTML = `Übernehmen trägt die beiden Beträge als „Sparrate gesamt“ in ${nA} und ${nB} ein – dort wird dann wie gewohnt innerhalb des Teils aufgeteilt.`;
 
-  // Ist-Verteilung Vermögen
+  // Ist-Verteilung
   ring("ringMix", mix.map((m,i)=>({...m, l:i===0?coreShort():safeShort()})), "Baustein", "Bausteine", `Toleranzband ${bandTxt} je Baustein.`);
   $("mixTable").innerHTML = `<thead><tr><th>Teil</th><th>Wert</th><th>Ist %</th><th>Ziel %</th><th>Band</th><th>Abw. pp</th><th>Abw. €</th><th>Status</th></tr></thead><tbody>` +
     mix.map((m,r)=>{ const ist = vorsorge ? m.v/vorsorge : 0, z = r===0 ? zZ : 1-zZ;

@@ -121,6 +121,7 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 
 ## UI-Konventionen
 - Karte mit den erfassten Werten heißt in Reiter 1, 2, 4, 5 einheitlich **„Bestände (€)“**.
+  Die Ist-Karte heißt in Reiter 1, 2, 3 einheitlich **„Ist-Verteilung“**.
 - Zielverteilung in Reiter 1/2/3 als **Ring** (`ring()`): Segmente mit 2px Lücke, Mitte „x Bausteine“, Legende mit Name + %; kein Toleranzband-Text (steht nur im Sparplan).
   Ist-Verteilung in Reiter 1/2/3 ebenfalls als Ring (Ist %), darunter „Toleranzband ± x pp je Baustein.“ (`ring(..., note)`).
   Verteilung in Reiter 4 ebenfalls als Ring: „Verteilung nach Depot“ (`#ringDep`, oben im Reiter, nur bei mehr als einem
@@ -222,3 +223,4 @@ Alle Reiter generisch überarbeitet. Offen:
    Reiter 1/2 oben stehen. Vorher klären: über oder unter „Verteilung nach Depot“ (`#etfDep`)?
 2. **Reiter 5:** Karte „Verteilung“ (`#stockVert`, Ring `#ringStock`) ebenso nach oben, vor „Bestände (€)“.
 Danach die Abschnitte „Stand Reiter 4/5“ (Aufbau) anpassen.
+3. **Reiter 3:** Tabelle unter „Ist-Verteilung“ – Spalte „Band“ (bzw. „Status“) rechts auf dem Handy abgeschnitten (Pixel 7). Prüfen, ob Reiter 1/2 auch betroffen.
