@@ -41,7 +41,7 @@ Sprache der App und der Kommunikation: **Deutsch**.
 3. **Übersicht Altersvorsorge** (`#tab-av`) – Verhältnis Reiter 1 / Reiter 2, optionales Rebalancing der Gesamtrate – Name frei wählbar – *generisch überarbeitet, fertig*
 4. **Spielgeld ETFs** (`#tab-etfs`) – nur Erfassung, Depots frei festlegbar, Obergrenze – Name frei wählbar – *generisch überarbeitet, fertig*
 5. **Spielgeld Aktien** (`#tab-spiel`) – nur Erfassung, Einstand, Obergrenze – Name frei wählbar – *generisch überarbeitet, fertig*
-6. **Übersicht Gesamt** (`#tab-gesamt`)
+6. **Übersicht Gesamt** (`#tab-gesamt`) – Name frei wählbar – *generisch überarbeitet, fertig*
 
 Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 
@@ -202,17 +202,18 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - Aufbau: Kopfzeile → „Positionen (€)“ → **„Verteilung“** (`#stockVert`: Ring `#ringStock`, Mitte „x Aktien“, Tabelle)
   → **„Obergrenze“** (`#stockCap`: `X.cap`, `#capnote`) → Zurücksetzen-Link. Verteilung/Obergrenze nur mit Aktien.
 
-## Stand Reiter 6 „Übersicht Gesamt“ (in Arbeit)
+## Stand Reiter 6 „Übersicht Gesamt“ (abgeschlossen)
 - **A (fertig):** Kennzahl „Anteil …“ (Reiter 4 + 5) über `spielLabel()`: gleiche Oberzeile in Reiter 4/5 → diese
   („Anteil Spielgeld“), sonst beide Namen („Anteil Trading ETFs + Zocken Aktien“).
 - **B (fertig):** Reitername `X.gesTab` (t1/t2, Start „Übersicht / Gesamt“) über ✎ (`gesName()`/`gesShort()`/`renderGesName()`,
   IDs `#gesHead`, `#gh1/#gh2`, `#ghEdit/#ghOk`, `#navGes`, `#pdfGes`); wirkt auf Reiterleiste und PDF.
 - **C (fertig):** Noch keine Werte und Sparraten → Klasse `#tab-gesamt.leer` blendet `.ges-hide` aus; ℹ️-Hinweis
   (`#gesLeer`) mit Links zu Reiter 1, 2, 4, 5.
-- **D (fertig):** Töpfe ohne Wert fehlen in „Nach Topf“, Sparpläne ohne Rate in „Monatliche Sparraten“.
+- **D (fertig):** Töpfe ohne Wert fehlen in „Nach Topf“, Sparpläne ohne Rate in „Monatliche Sparraten“;
+  gibt es nirgends Sparraten, ist die ganze Karte `#rateCard` ausgeblendet.
 - **E (fertig):** Fazit-Karte `#gesFazitCard`/`#gesFazit` am Ende: Obergrenzen aus Reiter 4/5 (`X.capEtf`, `X.cap`)
   je Zeile ✅/⚠️, ⚠️ zuerst (Karte wird nach erstem Zeichen eingefärbt); ohne gesetzte Grenze ausgeblendet.
 - **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
 ## Nächster Schritt
-Reiter 6, offen: Karte „Monatliche Sparraten“ ganz ausblenden, wenn es nirgends Sparraten gibt? (Rückfrage offen)
+Alle Reiter generisch überarbeitet. Nächstes Thema mit Nutzerin/Nutzer klären.

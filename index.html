@@ -623,7 +623,7 @@
       <div class="bar" id="barTopf"></div>
       <div class="scroll"><table id="topfTable"></table></div>
     </section>
-    <section class="card ges-hide">
+    <section class="card ges-hide" id="rateCard">
       <h2>Monatliche Sparraten</h2>
       <div class="scroll"><table id="rateTable"></table></div>
       <p class="note" id="rateNote"></p>
@@ -2000,6 +2000,7 @@ function renderAll(){
   $("rateTable").innerHTML = `<thead><tr><th>Sparplan</th><th>€ / Monat</th><th>€ / Jahr</th></tr></thead><tbody>` +
     rates.map(([l,r])=>`<tr><td>${esc(l)}</td><td>${eur(r)}</td><td>${eur(r*12)}</td></tr>`).join("") +
     `</tbody><tfoot><tr><td>Gesamt</td><td>${eur(rateTotal)}</td><td>${eur(rateTotal*12)}</td></tr></tfoot>`;
+  $("rateCard").style.display = rateTotal ? "" : "none";       // nirgends Sparraten: Karte ausblenden
   // F: Reiter 5 hat keine Sparrate – kurz erklären, wenn dort Aktien stehen
   $("rateNote").innerHTML = X.stocks.length ? `ℹ️ „${esc(sTabName())}“ hat keine Sparrate – dort werden nur Bestände erfasst.` : "";
 
