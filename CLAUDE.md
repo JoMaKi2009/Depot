@@ -205,7 +205,10 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   IDs `#gesHead`, `#gh1/#gh2`, `#ghEdit/#ghOk`, `#navGes`, `#pdfGes`); wirkt auf Reiterleiste und PDF.
 - **C (fertig):** Noch keine Werte und Sparraten → Klasse `#tab-gesamt.leer` blendet `.ges-hide` aus; ℹ️-Hinweis
   (`#gesLeer`) mit Links zu Reiter 1, 2, 4, 5.
+- **D (fertig):** Töpfe ohne Wert fehlen in „Nach Topf“, Sparpläne ohne Rate in „Monatliche Sparraten“.
+- **E (fertig):** Fazit-Karte `#gesFazitCard`/`#gesFazit` am Ende: Obergrenzen aus Reiter 4/5 (`X.capEtf`, `X.cap`)
+  je Zeile ✅/⚠️, ⚠️ zuerst (Karte wird nach erstem Zeichen eingefärbt); ohne gesetzte Grenze ausgeblendet.
+- **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
 ## Nächster Schritt
-Reiter 6, optional: D leere Töpfe (0 €) ausblenden, E Fazit mit Obergrenzen aus Reiter 4/5,
-F ℹ️-Satz, dass Reiter 5 keine Sparrate hat.
+Reiter 6, offen: Karte „Monatliche Sparraten“ ganz ausblenden, wenn es nirgends Sparraten gibt? (Rückfrage offen)

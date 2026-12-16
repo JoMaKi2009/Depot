@@ -626,7 +626,9 @@
     <section class="card ges-hide">
       <h2>Monatliche Sparraten</h2>
       <div class="scroll"><table id="rateTable"></table></div>
+      <p class="note" id="rateNote"></p>
     </section>
+    <section class="card ges-hide" id="gesFazitCard"><p class="fazit" id="gesFazit"></p></section>
   </section>
 </main>
 <dialog id="resetDlg">
@@ -1990,14 +1992,16 @@ function renderAll(){
     {l:esc(eTabName()),     v:ex.etfTotal,   c:"var(--c2)"},
     {l:esc(sTabName()),     v:ex.stockTotal, c:"var(--c3)"},
   ];
-  bar("barTopf", topf); shareTable("topfTable","Topf",topf);
+  const topfV = topf.filter(t=>t.v>0);                          // Töpfe ohne Wert ausblenden
+  bar("barTopf", topfV); shareTable("topfTable","Topf",topfV);
 
 
-  $("rateTable").innerHTML = `<thead><tr><th>Sparplan</th><th>€ / Monat</th><th>€ / Jahr</th></tr></thead><tbody>
-    <tr><td>${esc(coreName())}</td><td>${eur(CORE.rate)}</td><td>${eur(CORE.rate*12)}</td></tr>
-    <tr><td>${esc(safeName())}</td><td>${eur(sf.rate)}</td><td>${eur(sf.rate*12)}</td></tr>
-    <tr><td>${esc(eTabName())}</td><td>${eur(ex.etfRate)}</td><td>${eur(ex.etfRate*12)}</td></tr>
-    </tbody><tfoot><tr><td>Gesamt</td><td>${eur(rateTotal)}</td><td>${eur(rateTotal*12)}</td></tr></tfoot>`;
+  const rates = [[coreName(),CORE.rate],[safeName(),sf.rate],[eTabName(),ex.etfRate]].filter(r=>r[1]>0);   // Sparpläne ohne Rate ausblenden
+  $("rateTable").innerHTML = `<thead><tr><th>Sparplan</th><th>€ / Monat</th><th>€ / Jahr</th></tr></thead><tbody>` +
+    rates.map(([l,r])=>`<tr><td>${esc(l)}</td><td>${eur(r)}</td><td>${eur(r*12)}</td></tr>`).join("") +
+    `</tbody><tfoot><tr><td>Gesamt</td><td>${eur(rateTotal)}</td><td>${eur(rateTotal*12)}</td></tr></tfoot>`;
+  // F: Reiter 5 hat keine Sparrate – kurz erklären, wenn dort Aktien stehen
+  $("rateNote").innerHTML = X.stocks.length ? `ℹ️ „${esc(sTabName())}“ hat keine Sparrate – dort werden nur Bestände erfasst.` : "";
 
   const capNote = (label, value, cap) => {
     if (!total || !cap) return "";
@@ -2008,6 +2012,17 @@ function renderAll(){
       : `<span class="ok stbox">✅ ${base} – unter deiner Grenze von ${pct(cap,1)} (${eur(lim)}), noch ${eur(diff)} Luft.</span>`;
   };
   $("capnote").innerHTML    = capNote(esc(sTabName()), ex.stockTotal, X.cap);
+  // E: Fazit in Reiter 6 – Obergrenzen aus Reiter 4/5 gesammelt (⚠️ zuerst, damit die Karte richtig eingefärbt wird)
+  const capLine = (label, value, cap) => {
+    if (!total || !cap) return null;
+    const share = value/total*100, lim = cap/100*total, over = share > cap;
+    return {over, t: `${over?"⚠️":"✅"} <strong>${label}:</strong> ${pct(share,1)} vom Gesamtvermögen – ` +
+      (over ? `über deiner Grenze von ${pct(cap,1)}, ${eur(value-lim)} darüber.` : `unter deiner Grenze von ${pct(cap,1)}, noch ${eur(lim-value)} Luft.`)};
+  };
+  const capL = [X.etfs.length && capLine(esc(eTabName()), ex.etfTotal, X.capEtf),
+                X.stocks.length && capLine(esc(sTabName()), ex.stockTotal, X.cap)].filter(Boolean).sort((a,b)=>b.over-a.over);
+  $("gesFazit").innerHTML = capL.map(c=>c.t).join("<br>");
+  $("gesFazitCard").style.display = capL.length ? "" : "none";
   renderStand();
   // Herkunft der Sparraten anzeigen (aus Rebalancing Übersicht Altersvorsorge übernommen?)
   const A = X.avApplied, link = avLink();
@@ -2015,7 +2030,7 @@ function renderAll(){
   $("spSrc").innerHTML   = A && A[1] === sf.rate   ? `ℹ️ Sparrate gesamt (${eur(A[1])}) wurde aus dem Rebalancing in „${esc(avName())}“ übernommen. ${link}` : "";
 
   // Fazit-Boxen einfärben: ✅ = hellgrün, ⚠️ = hellorange
-  ["fazit","spFazit","avFazit"].forEach(id=>{
+  ["fazit","spFazit","avFazit","gesFazit"].forEach(id=>{
     const el = $(id), card = el.closest(".card"), t = el.textContent.trim();
     card.classList.toggle("st-ok",   t.startsWith("✅"));
     card.classList.toggle("st-warn", t.startsWith("⚠"));
