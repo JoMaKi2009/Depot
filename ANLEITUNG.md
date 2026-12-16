@@ -3,7 +3,7 @@
 Die App muss einmal auf einer https-Adresse liegen, damit das Handy sie installieren kann.
 Danach läuft sie komplett offline. Deine Werte bleiben nur auf dem Handy.
 
-## 1. Online stellen (einmalig, kostenlos, GitHub Pages)
+## 1. Online stellen (einmalig, kostenlos, GitHub Pages) 
 1. Auf github.com ein Konto anlegen bzw. anmelden.
 2. Neues Repository anlegen, z. B. `depot`.
 3. "Add file" → "Upload files" → alle Dateien aus diesem Ordner hineinziehen → "Commit".
