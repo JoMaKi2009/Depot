@@ -155,6 +155,7 @@
   @media print{ .tabhead{display:none} }
   #tab-vorsorge.setup > .tabhead{display:none}
   #tab-av.leer .av-hide{display:none}
+  #tab-gesamt.leer .ges-hide{display:none}
   .zv-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .zv-head h2{margin:0}
   .zv-edit{display:none} .zv-card.editing .zv-view{display:none} .zv-card.editing .zv-edit{display:block}
@@ -271,7 +272,7 @@
     <button data-tab="av" id="navAv"><span class="t1">Übersicht</span>Altersvorsorge</button>
     <button data-tab="etfs" id="navEtfs"><span class="t1">Spielgeld</span>ETFs</button>
     <button data-tab="spiel" id="navStocks"><span class="t1">Spielgeld</span>Aktien</button>
-    <button data-tab="gesamt"><span class="t1">Übersicht</span>Gesamt</button>
+    <button data-tab="gesamt" id="navGes"><span class="t1">Übersicht</span>Gesamt</button>
   </nav>
 
   <!-- ============ INFO: Info, Sicherung, Zurücksetzen (id "daten") ============ -->
@@ -601,16 +602,28 @@
 
   <!-- ============ GESAMT ============ -->
   <section class="tab" id="tab-gesamt" data-title="Übersicht Gesamt">
-    <div class="pdf-title">Übersicht Gesamt</div>
-    <section class="card">
+    <div class="pdf-title" id="pdfGes">Übersicht Gesamt</div>
+    <div class="tabhead" id="gesHead">
+      <div class="th-view"><div><span class="th1" id="gh1"></span><span class="th2" id="gh2"></span></div>
+        <button class="ico" id="ghEdit" title="Reiter umbenennen" aria-label="Reiter umbenennen">✎</button></div>
+      <div class="th-edit">
+        <div class="efields">
+          <label class="inl">Oberzeile<input type="text" id="gesT1" maxlength="24" placeholder="z. B. Übersicht"></label>
+          <label class="inl">Name<input type="text" id="gesT2" maxlength="24" placeholder="z. B. Gesamt"></label>
+        </div>
+        <div class="eact"><button class="ico okb" id="ghOk" title="Bestätigen (Enter)" aria-label="Bestätigen">✓</button></div>
+      </div>
+    </div>
+    <section class="card st-info ges-leer"><p id="gesLeer" style="margin:0"></p></section>
+    <section class="card ges-hide">
       <div class="kpis" id="kpis"></div>
     </section>
-    <section class="card">
+    <section class="card ges-hide">
       <h2>Nach Topf</h2>
       <div class="bar" id="barTopf"></div>
       <div class="scroll"><table id="topfTable"></table></div>
     </section>
-    <section class="card">
+    <section class="card ges-hide">
       <h2>Monatliche Sparraten</h2>
       <div class="scroll"><table id="rateTable"></table></div>
     </section>
@@ -1156,6 +1169,13 @@ document.addEventListener("keydown", ev=>{ if (ev.key==="Enter" && (ev.target.id
 if (!X.stockTab || typeof X.stockTab !== "object") X.stockTab = {t1:"Spielgeld", t2:"Aktien"};
 const sTabName  = () => [X.stockTab.t1, X.stockTab.t2].map(x=>(x||"").trim()).filter(Boolean).join(" – ") || "Aktien";
 const sTabShort = () => (X.stockTab.t2||"").trim() || (X.stockTab.t1||"").trim() || "Aktien";
+// Kennzahl in Reiter 6: gleiche Oberzeile in Reiter 4/5 → diese, sonst beide Namen („Trading ETFs + Zocken Aktien“)
+const spielLabel = () => {
+  const a = (X.etfTab.t1||"").trim(), b = (X.stockTab.t1||"").trim();
+  if (a && a.toLowerCase() === b.toLowerCase()) return a;
+  const full = (t, d) => [t.t1, t.t2].map(x=>(x||"").trim()).filter(Boolean).join(" ") || d;
+  return `${full(X.etfTab,"ETFs")} + ${full(X.stockTab,"Aktien")}`;
+};
 function renderStockName(){
   $("akh1").textContent = (X.stockTab.t1||"").trim(); $("akh2").textContent = sTabShort();
   $("navStocks").innerHTML = `<span class="t1">${esc((X.stockTab.t1||"").trim()) || "&nbsp;"}</span>${esc(sTabShort())}`;
@@ -1174,6 +1194,26 @@ document.addEventListener("click", ev=>{
   else if (ev.target.closest("#akhOk")) stockHeadEdit(false);
 });
 document.addEventListener("keydown", ev=>{ if (ev.key==="Enter" && (ev.target.id==="stockT1"||ev.target.id==="stockT2")){ ev.preventDefault(); stockHeadEdit(false); } });
+// Reitername Reiter 6 „Übersicht Gesamt“ (über ✎ änderbar)
+if (!X.gesTab || typeof X.gesTab !== "object") X.gesTab = {t1:"Übersicht", t2:"Gesamt"};
+const gesName  = () => [X.gesTab.t1, X.gesTab.t2].map(x=>(x||"").trim()).filter(Boolean).join(" – ") || "Gesamt";
+const gesShort = () => (X.gesTab.t2||"").trim() || (X.gesTab.t1||"").trim() || "Gesamt";
+function renderGesName(){
+  $("gh1").textContent = (X.gesTab.t1||"").trim(); $("gh2").textContent = gesShort();
+  $("navGes").innerHTML = `<span class="t1">${esc((X.gesTab.t1||"").trim()) || "&nbsp;"}</span>${esc(gesShort())}`;
+  $("tab-gesamt").dataset.title = gesName(); if (!document.body.classList.contains("pdf-mode")) $("pdfGes").textContent = gesName();
+}
+$("gesT1").value = X.gesTab.t1 || ""; $("gesT2").value = X.gesTab.t2 || "";
+function gesHeadEdit(on){
+  if (!on && !$("gesT2").value.trim() && !$("gesT1").value.trim()){ $("gesT2").focus(); return; }
+  $("gesHead").classList.toggle("editing", on);
+  if (on) $("gesT2").focus(); else { touch(); renderAll(); }
+}
+document.addEventListener("click", ev=>{
+  if (ev.target.closest("#ghEdit")) gesHeadEdit(true);
+  else if (ev.target.closest("#ghOk")) gesHeadEdit(false);
+});
+document.addEventListener("keydown", ev=>{ if (ev.key==="Enter" && (ev.target.id==="gesT1"||ev.target.id==="gesT2")){ ev.preventDefault(); gesHeadEdit(false); } });
 const avName  = () => [X.avTab.t1, X.avTab.t2].map(x=>(x||"").trim()).filter(Boolean).join(" – ") || "Übersicht";
 const avShort = () => (X.avTab.t2||"").trim() || (X.avTab.t1||"").trim() || "Übersicht";
 const avLink  = () => `<a href="#" class="goto" data-goto="av">→ ${esc(avName())}</a>`;
@@ -1556,6 +1596,7 @@ function renderExtra(){
   X.etfTab = {t1:$("etfT1").value, t2:$("etfT2").value}; renderEtfName();
   X.stockTab = {t1:$("stockT1").value, t2:$("stockT2").value}; renderStockName();
   X.avTab = {t1:$("avT1").value, t2:$("avT2").value}; renderAvName();
+  X.gesTab = {t1:$("gesT1").value, t2:$("gesT2").value}; renderGesName();
   save(XSTORE, X);
 
   // Spielgeld ETFs
@@ -1929,8 +1970,19 @@ function renderAll(){
     ["Gesamtvermögen", eur(total), total?pct(100,0):""],
     ["Sparrate / Monat", eur(rateTotal), ""],
     [`Anteil ${esc(avShort())}`, total?pct(vorsorge/total*100,1):"–", eur(vorsorge)],
-    ["Anteil Spielgeld", total?pct(spiel/total*100,1):"–", eur(spiel)],
+    [`Anteil ${esc(spielLabel())}`, total?pct(spiel/total*100,1):"–", eur(spiel)],
   ].map(([l,v,sub])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${sub?`<div class="s">${sub}</div>`:""}</div>`).join("");
+
+  // Noch keine Werte und Sparraten in allen Reitern: Hinweis statt leerer Kennzahlen und Tabellen
+  const gesLeer = !total && !rateTotal;
+  $("tab-gesamt").classList.toggle("leer", gesLeer);
+  document.querySelector("#tab-gesamt .ges-leer").style.display = gesLeer ? "" : "none";
+  if (gesLeer){
+    const gl = (t, n) => `<a href="#" class="goto" data-goto="${t}">${esc(n)}</a>`;
+    $("gesLeer").innerHTML = `ℹ️ <strong>${esc(gesShort())}:</strong> Noch keine Werte und Sparraten. Trag sie in ` +
+      `${gl("vorsorge",coreName())}, ${gl("safe",safeName())}, ${gl("etfs",eTabName())} oder ${gl("spiel",sTabName())} ein – ` +
+      `hier siehst du dann dein Gesamtvermögen, die Anteile der Töpfe und alle Sparraten zusammen.`;
+  }
 
   const topf = [
     {l:esc(coreName()), v:CORE.total,    c:"var(--c1)"},

@@ -198,5 +198,14 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - Aufbau: Kopfzeile → „Positionen (€)“ → **„Verteilung“** (`#stockVert`: Ring `#ringStock`, Mitte „x Aktien“, Tabelle)
   → **„Obergrenze“** (`#stockCap`: `X.cap`, `#capnote`) → Zurücksetzen-Link. Verteilung/Obergrenze nur mit Aktien.
 
+## Stand Reiter 6 „Übersicht Gesamt“ (in Arbeit)
+- **A (fertig):** Kennzahl „Anteil …“ (Reiter 4 + 5) über `spielLabel()`: gleiche Oberzeile in Reiter 4/5 → diese
+  („Anteil Spielgeld“), sonst beide Namen („Anteil Trading ETFs + Zocken Aktien“).
+- **B (fertig):** Reitername `X.gesTab` (t1/t2, Start „Übersicht / Gesamt“) über ✎ (`gesName()`/`gesShort()`/`renderGesName()`,
+  IDs `#gesHead`, `#gh1/#gh2`, `#ghEdit/#ghOk`, `#navGes`, `#pdfGes`); wirkt auf Reiterleiste und PDF.
+- **C (fertig):** Noch keine Werte und Sparraten → Klasse `#tab-gesamt.leer` blendet `.ges-hide` aus; ℹ️-Hinweis
+  (`#gesLeer`) mit Links zu Reiter 1, 2, 4, 5.
+
 ## Nächster Schritt
-Reiter 6 „Übersicht Gesamt“ analysieren (u. a. fester Text „Anteil Spielgeld“ in den Kennzahlen).
+Reiter 6, optional: D leere Töpfe (0 €) ausblenden, E Fazit mit Obergrenzen aus Reiter 4/5,
+F ℹ️-Satz, dass Reiter 5 keine Sparrate hat.
