@@ -132,6 +132,9 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   hell, dunkel und PDF), die nie mit den ETF-/Baustein-Farben `--c1`…`--c7` (`col()`) übereinstimmt; gilt auch für die
   Depot-Schilder.
   Sparrate-Aufteilung (Reiter 3) und Gesamtübersicht bleiben Balken (`bar()`).
+- Breite Tabellen (`.scroll`): erste Spalte bleibt beim Wischen stehen (sticky, Schatten bei `.more-l`), rechts Verlauf
+  (`mask-image`, Klasse `.more-r`), solange noch Spalten folgen; Klassen setzt ein `ResizeObserver`/`scroll`-Handler am Ende
+  des Skripts. Im PDF/Druck ohne Verlauf. Ist-Tabellen in Reiter 1/2/3: Spalte **Status** direkt nach dem Namen.
 - Bearbeiten-Muster: Ansicht mit ✎ → Felder → ✓ oder Enter bestätigt.
 - Hinweis-Farben einheitlich: grün ✅ = in Ordnung, orange ⚠️ = Handlungsbedarf, blau ℹ️ = Info
   (Klassen `.card.st-ok/.st-warn/.st-info`, `.stbox.ok/.warn/.info`).
@@ -220,5 +223,4 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
 ## Nächster Schritt (To-do für die nächsten Sitzungen)
-Alle Reiter generisch überarbeitet. Offen:
-1. **Reiter 3:** Tabelle unter „Ist-Verteilung“ – Spalte „Band“ (bzw. „Status“) rechts auf dem Handy abgeschnitten (Pixel 7). Prüfen, ob Reiter 1/2 auch betroffen.
+Alle Reiter generisch überarbeitet. Derzeit nichts offen.
