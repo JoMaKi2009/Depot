@@ -73,7 +73,7 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   (`buildCoreZiel()`/`renderCoreZiel()`): Ziel % je Baustein nur dort, vom festgelegten Ziel abweichende Felder orange,
   Bestätigen nur bei 100 %. Warnkarte „Als neues Ziel festlegen / zurücksetzen“ bleibt. Baustein-Karten ohne Ziel.
   **Bausteine werden dort angelegt:** je Zeile Name + Ziel % + ×, „+ Baustein hinzufügen“ (`#czAdd`, max. 8);
-  Bestätigen nur mit Namen für alle. Karten „Aktuelle Werte“ übernehmen den Namen (kein Namensfeld, kein ×,
+  Bestätigen nur mit Namen für alle. Karten in „Bestände (€)“ übernehmen den Namen (kein Namensfeld, kein ×,
   kein „+ Baustein“ mehr unten) – dort nur noch ETFs. Vorlage „Leer“ öffnet die Zielverteilung.
 - `CS.zielRef` wird in `loadCore()` aus dem Speicher übernommen (fehlte früher – Ziel ging beim Neuladen verloren).
 
@@ -103,11 +103,11 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   entfernt, ehemalige ETF-Positionen ohne Zins; Baustein-Name → Produkt (Konto/Tagesgeld → `tg`, Etf/ETF / Fonds/
   Anleihen-ETF → `aetf`, Festgeld → `fg`, Anleihen → `anl`, sonst `sonst` mit Namen; doppelte → `sonst`);
   bei Tagesgeld/Festgeld wird der bisherige Anbieter (`wkn`) als Bank in `name` übernommen.
-- **Zielverteilung** (`#safeZiel`, Karte vor „Bausteine & Positionen“) mit ✎/✓: Ziel % je Baustein **nur dort**
+- **Zielverteilung** (`#safeZiel`, Karte vor „Bestände (€)“) mit ✎/✓: Ziel % je Baustein **nur dort**
   (`buildSafeZiel()`/`renderSafeZiel()`), Summe live, Bestätigen nur bei 100 %; Hinweis bei Summe ≠ 100 % und bei
   Bausteinen mit 0 %. Baustein-Karten zeigen kein Ziel mehr. In der Vorlagenauswahl ausgeblendet.
   **Bausteine werden dort angelegt** wie Reiter 1: Produkt + Ziel % + ×, „+ Baustein hinzufügen“ (`#szAdd`);
-  Karten „Bausteine & Positionen“ ohne Namensfeld/×/„+ Baustein“ – dort nur Positionen. Vorlage „Leer“ öffnet die Zielverteilung.
+  Karten in „Bestände (€)“ ohne Namensfeld/×/„+ Baustein“ – dort nur Positionen. Vorlage „Leer“ öffnet die Zielverteilung.
 - Steuer auf Zinsen fest 26,375 % (nur Info, kein Eingabefeld); Freibetrag `X.safeFrei` (leer = 0).
 
 ## Info-Reiter und Zurücksetzen
@@ -120,15 +120,22 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - Reiter Info erscheint nicht im PDF/Druck.
 
 ## UI-Konventionen
+- Karte mit den erfassten Werten heißt in Reiter 1, 2, 4, 5 einheitlich **„Bestände (€)“**.
+  Reihenfolge in Reiter 1, 2, 4, 5: erst „Bestände (€)“, dann die Ist-Verteilung (bewusst so, Ringe nicht nach oben holen;
+  Ausnahme Reiter 4: „Ist-Verteilung nach Depot“ steht oben, weil dort die Depots bearbeitet werden).
+  Die Ist-Karte heißt in Reiter 1, 2, 3, 5 einheitlich **„Ist-Verteilung“**, in Reiter 4 „Ist-Verteilung nach Depot“ / „… nach ETF“.
 - Zielverteilung in Reiter 1/2/3 als **Ring** (`ring()`): Segmente mit 2px Lücke, Mitte „x Bausteine“, Legende mit Name + %; kein Toleranzband-Text (steht nur im Sparplan).
   Ist-Verteilung in Reiter 1/2/3 ebenfalls als Ring (Ist %), darunter „Toleranzband ± x pp je Baustein.“ (`ring(..., note)`).
-  Verteilung in Reiter 4 ebenfalls als Ring: „Verteilung nach Depot“ (`#ringDep`, oben im Reiter, nur bei mehr als einem
-  Depot) und „Verteilung nach ETF“ (`#ringEtf`, unten nach den Beständen, Mitte „x ETFs“, Summe je ETF über alle Depots).
+  Verteilung in Reiter 4 ebenfalls als Ring: „Ist-Verteilung nach Depot“ (`#ringDep`, oben im Reiter, nur bei mehr als einem
+  Depot) und „Ist-Verteilung nach ETF“ (`#ringEtf`, unten nach den Beständen, Mitte „x ETFs“, Summe je ETF über alle Depots).
   Depots haben eine **eigene Farbpalette** `--d1`…`--d5` (`dcol()`; Magenta, Hellgrün, Anthrazit, Orange, Rot – je für
   hell, dunkel und PDF), die nie mit den ETF-/Baustein-Farben `--c1`…`--c7` (`col()`) übereinstimmt; gilt auch für die
   Depot-Schilder.
   Reiter 6 „Nach Topf“ ebenfalls als Ring (`#ringTopf`, Mitte „x Töpfe“, Legende mit Kurznamen, Tabelle mit vollen Namen).
   Sparrate-Aufteilung (Reiter 3) bleibt Balken (`bar()`).
+- Breite Tabellen (`.scroll`): erste Spalte bleibt beim Wischen stehen (sticky, Schatten bei `.more-l`), rechts Verlauf
+  (`mask-image`, Klasse `.more-r`), solange noch Spalten folgen; Klassen setzt ein `ResizeObserver`/`scroll`-Handler am Ende
+  des Skripts. Im PDF/Druck ohne Verlauf. Ist-Tabellen in Reiter 1/2/3: Spalte **Status** direkt nach dem Namen.
 - Bearbeiten-Muster: Ansicht mit ✎ → Felder → ✓ oder Enter bestätigt.
 - Hinweis-Farben einheitlich: grün ✅ = in Ordnung, orange ⚠️ = Handlungsbedarf, blau ℹ️ = Info
   (Klassen `.card.st-ok/.st-warn/.st-info`, `.stbox.ok/.warn/.info`).
@@ -176,17 +183,17 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - **„wird bespart“** `e.spar` je ETF (wie Reiter 1): Feld „Sparrate (€/Monat)“ nur bei Häkchen; neue ETFs ohne Häkchen.
   Gezählt wird nur `eRate(e)` (= `e.rate`, wenn `e.spar`) – Sparplan, Reiter 6, CSV. Häkchen aus: Betrag bleibt
   gespeichert, zählt aber nicht. Migration: `spar` fehlt → `true`, wenn `rate` > 0.
-- Aufbau: Kopfzeile → **„Verteilung nach Depot“** (`#etfDep`, oben) → „Bestände (€)“ → **„Verteilung nach ETF“**
+- Aufbau: Kopfzeile → **„Ist-Verteilung nach Depot“** (`#etfDep`, oben) → „Bestände (€)“ → **„Ist-Verteilung nach ETF“**
   (`#etfVert`: ETF-Ring, Tabelle ohne Sparraten-Spalten; nur sichtbar, wenn ETFs erfasst sind) →
   **„Sparplan“** (`#etfPlan`: „Sparrate gesamt: x € / Monat · y € / Jahr“, Tabelle ETF | € / Monat | € / Jahr | Anteil
   nur mit besparten ETFs, **kein Ring** – so gewünscht; ℹ️-Hinweis bei Häkchen ohne Betrag; ohne Sparrate ausgeblendet) →
   **„Obergrenze“** (`#etfCap`, ganz am Ende: Grenzwert `X.capEtf` und Hinweis `#capnoteEtf`; nur mit ETFs) → Zurücksetzen-Link.
-- **Depots** `X.etfDepots` (`[{id, name}]`, max. 5) werden über ✎ der Karte „Verteilung nach Depot“ bearbeitet
+- **Depots** `X.etfDepots` (`[{id, name}]`, max. 5) werden über ✎ der Karte „Ist-Verteilung nach Depot“ bearbeitet
   (✎/✓ wie Zielverteilung, `buildEtfDep()`/`renderEtfDep()`): anlegen, umbenennen, entfernen (mit Rückfrage, wenn dort
   Werte stehen – die werden gelöscht); jedes Depot braucht einen Namen. Ansicht: Depot-Ring (`#ringDep`) bei mehr als
   einem Depot mit Werten, sonst Depot-Schilder (`#etfDepChips`) mit Hinweis. Bei nur einem Depot keine Depot-Spalten, nur „Wert“.
 - Migration: alte Felder `comd`/`scal` → Depots „comdirect“ (`dA`) und „Scalable“ (`dB`), nur bei gespeicherten Daten.
-  Neue Nutzer: ein Depot „Depot“, keine ETFs (keine Platzhalter mehr); Karte „Verteilung nach ETF“ (`#etfVert`) erst mit ETFs.
+  Neue Nutzer: ein Depot „Depot“, keine ETFs (keine Platzhalter mehr); Karte „Ist-Verteilung nach ETF“ (`#etfVert`) erst mit ETFs.
 - Reitername `X.etfTab` (t1/t2, Start „Spielgeld / ETFs“) über ✎ (`eTabName()`/`eTabShort()`/`renderEtfName()`);
   wirkt auf Reiterleiste, PDF, Zurücksetzen-Link, Grenzwert-Hinweis, CSV und Reiter 6 (Topf, Sparplan).
 - CSV wie Reiter 1: eine Zeile je ETF und Depot mit Wert, Position „Name – Anbieter – Depot …“, Art = Typ,
@@ -200,7 +207,7 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   IDs `#stockHead`, `#akh1/#akh2`, `#akhEdit/#akhOk`); wirkt auf Reiterleiste, PDF, Zurücksetzen-Link,
   Grenzwert-Hinweis, CSV und Reiter 6 (Topf).
 - Neue Nutzer starten leer („Noch keine Aktien erfasst“) – früher Platzhalter „Aktie 1/2“.
-- Aufbau: Kopfzeile → „Positionen (€)“ → **„Verteilung“** (`#stockVert`: Ring `#ringStock`, Mitte „x Aktien“, Tabelle)
+- Aufbau: Kopfzeile → „Bestände (€)“ → **„Ist-Verteilung“** (`#stockVert`: Ring `#ringStock`, Mitte „x Aktien“, Tabelle)
   → **„Obergrenze“** (`#stockCap`: `X.cap`, `#capnote`) → Zurücksetzen-Link. Verteilung/Obergrenze nur mit Aktien.
 
 ## Stand Reiter 6 „Übersicht Gesamt“ (abgeschlossen)
@@ -219,8 +226,4 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
 ## Nächster Schritt (To-do für die nächsten Sitzungen)
-Alle Reiter generisch überarbeitet. Offen:
-1. **Reiter 4:** Karte „Verteilung nach ETF“ (`#etfVert`, Ring `#ringEtf`) nach oben holen – so wie die Ringe in
-   Reiter 1/2 oben stehen. Vorher klären: über oder unter „Verteilung nach Depot“ (`#etfDep`)?
-2. **Reiter 5:** Karte „Verteilung“ (`#stockVert`, Ring `#ringStock`) ebenso nach oben, vor „Positionen (€)“.
-Danach die Abschnitte „Stand Reiter 4/5“ (Aufbau) anpassen.
+Alle Reiter generisch überarbeitet. Derzeit nichts offen.

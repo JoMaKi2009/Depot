@@ -104,6 +104,13 @@
   tfoot td{font-weight:600;border-bottom:none}
   .ok{color:var(--ok)} .warn{color:var(--warn)} .pos{color:var(--ok)} .neg{color:var(--neg)}
   .scroll{overflow-x:auto}
+  /* breite Tabellen: erste Spalte bleibt beim Wischen stehen, rechts Verlauf, solange noch Spalten folgen */
+  .scroll table{border-collapse:separate;border-spacing:0}
+  .scroll th:first-child,.scroll td:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:-4px 0 0 var(--card)}
+  .scroll.more-l th:first-child,.scroll.more-l td:first-child{box-shadow:-4px 0 0 var(--card),6px 0 6px -6px rgba(0,0,0,.3)}
+  .scroll.more-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
+  body.pdf-mode .scroll{-webkit-mask-image:none;mask-image:none}
+  body.pdf-mode .scroll th:first-child,body.pdf-mode .scroll td:first-child{box-shadow:none}
   .fazit{font-size:16px;margin:0}
   .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
   .stand{font-size:13px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;line-height:1.5}
@@ -129,6 +136,7 @@
     #tab-daten{display:none !important}
     .tab::before{content:attr(data-title);display:block;font-size:18px;font-weight:700;margin:0 0 10px}
     .card{break-inside:avoid;box-shadow:none}
+    .scroll{-webkit-mask-image:none;mask-image:none}
     .bar span,.dot,.card.st-ok,.card.st-warn,.card.st-info{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     main{max-width:none;padding:0}
   }
@@ -347,7 +355,7 @@
       </div>
     </section>
     <section class="card">
-      <h2>Aktuelle Werte (€)</h2>
+      <h2>Bestände (€)</h2>
       <div class="groups" id="groups"></div>
     </section>
     <section class="card">
@@ -410,7 +418,7 @@
       </div>
     </section>
     <section class="card">
-      <h2>Bausteine &amp; Positionen (€)</h2>
+      <h2>Bestände (€)</h2>
       <div class="groups" id="safes"></div>
     </section>
     <section class="card">
@@ -478,7 +486,7 @@
       </div>
     </section>
     <section class="card av-hide">
-      <h2>Ist-Verteilung Vermögen</h2>
+      <h2>Ist-Verteilung</h2>
       <div id="ringMix"></div>
       <div class="scroll"><table id="mixTable"></table></div>
     </section>
@@ -524,9 +532,9 @@
         <div class="eact"><button class="ico okb" id="ethOk" title="Bestätigen (Enter)" aria-label="Bestätigen">✓</button></div>
       </div>
     </div>
-    <p class="note" style="margin:0 0 14px">Nur erfassen und Verteilung ansehen – kein Rebalancing. Depots mit ✎ bei „Verteilung nach Depot“, ETFs mit ✎ in ihrer Karte bearbeiten, mit ✓ oder Enter bestätigen.</p>
+    <p class="note" style="margin:0 0 14px">Nur erfassen und Verteilung ansehen – kein Rebalancing. Depots mit ✎ bei „Ist-Verteilung nach Depot“, ETFs mit ✎ in ihrer Karte bearbeiten, mit ✓ oder Enter bestätigen.</p>
     <section class="card zv-card" id="etfDep">
-      <div class="zv-head"><h2>Verteilung nach Depot</h2>
+      <div class="zv-head"><h2>Ist-Verteilung nach Depot</h2>
         <button class="ico" id="etfDepEdit" title="Depots bearbeiten" aria-label="Depots bearbeiten">✎</button></div>
       <div class="zv-view">
         <div id="etfDepChips"><div class="dp-view" id="etfDepView"></div><p class="note" id="etfDepTxt"></p></div>
@@ -545,7 +553,7 @@
       <button class="add" data-add="etfs">+ ETF hinzufügen</button>
     </section>
     <section class="card" id="etfVert">
-      <h2>Verteilung nach ETF</h2>
+      <h2>Ist-Verteilung nach ETF</h2>
       <div id="ringEtf"></div>
       <div class="scroll"><table id="xetfTable"></table></div>
     </section>
@@ -581,12 +589,12 @@
     </div>
     <p class="note" style="margin:0 0 14px">Einzelaktien – nur zur Übersicht. Name und WKN mit ✓ oder Enter bestätigen, mit ✎ wieder bearbeiten. Mit Stückzahl und Kaufkurs wird der Einstand berechnet.</p>
     <section class="card">
-      <h2>Positionen (€)</h2>
+      <h2>Bestände (€)</h2>
       <div class="groups" id="stocks"></div>
       <button class="add" data-add="stocks">+ Aktie hinzufügen</button>
     </section>
     <section class="card" id="stockVert">
-      <h2>Verteilung</h2>
+      <h2>Ist-Verteilung</h2>
       <div id="ringStock"></div>
       <div class="scroll"><table id="stockTable"></table></div>
     </section>
@@ -1006,14 +1014,14 @@ function renderCore(){
   if (T<=0){ ist.innerHTML=""; spar.innerHTML=""; dauer.textContent=""; $("distnote").textContent="";
     fazit.innerHTML='<span class="err">Bitte Werte eingeben.</span>'; return; }
 
-  ist.innerHTML = `<thead><tr><th>Baustein</th><th>Ist €</th><th>Ist %</th><th>Ziel %</th><th>Abw. pp</th><th>Abw. €</th><th>Status</th></tr></thead><tbody>` +
+  ist.innerHTML = `<thead><tr><th>Baustein</th><th>Status</th><th>Ist €</th><th>Ist %</th><th>Ziel %</th><th>Abw. pp</th><th>Abw. €</th></tr></thead><tbody>` +
     GROUPS.map((g,i)=>{
       const p = vals[i]/T, d = p - g.ziel, ok = Math.abs(d) <= band + 1e-12;
-      return `<tr><td><span class="dot" style="background:${CORECOL[i]}"></span>${g.name}</td><td>${eur(vals[i])}</td><td>${pct(p*100)}</td><td>${pct(g.ziel*100,0)}</td>
-        <td>${pp(d*100)}</td><td>${signEur(vals[i]-g.ziel*T)}</td>
-        <td class="${ok?"ok":"warn"}">${ok?"✅ im Band":"⚠️ außerhalb"}</td></tr>`;
+      return `<tr><td><span class="dot" style="background:${CORECOL[i]}"></span>${g.name}</td><td class="${ok?"ok":"warn"}">${ok?"✅ im Band":"⚠️ außerhalb"}</td>
+        <td>${eur(vals[i])}</td><td>${pct(p*100)}</td><td>${pct(g.ziel*100,0)}</td>
+        <td>${pp(d*100)}</td><td>${signEur(vals[i]-g.ziel*T)}</td></tr>`;
     }).join("") +
-    `</tbody><tfoot><tr><td>Gesamt</td><td>${eur(T)}</td><td>${pct(100)}</td><td></td><td></td><td></td><td></td></tr></tfoot>`;
+    `</tbody><tfoot><tr><td>Gesamt</td><td></td><td>${eur(T)}</td><td>${pct(100)}</td><td></td><td></td><td></td></tr></tfoot>`;
   const A = CS.groups.reduce((a,g)=>a+g.etfs.filter(e=>e.typ==="acc").reduce((x,e)=>x+(+e.wert||0),0),0), O = T-D-A;
   $("distnote").textContent = (D||A) ? [D?`Ausschütter ${eur(D)} (${pct(D/T*100)})`:"", A?`Thesaurierer ${eur(A)} (${pct(A/T*100)})`:"",
     O?`ohne Angabe ${eur(O)} (${pct(O/T*100)})`:""].filter(Boolean).join(" · ") + " – nur informativ." : "";
@@ -1720,12 +1728,12 @@ function renderSafe(){
   const sumOk = Math.abs(zSum-100) < 0.001;
   ring("ringSafeArt", G.map((g,gi)=>({l:g.name, v:vals[gi], c:SCOL(gi)})), "Baustein", "Bausteine", `Toleranzband ± ${(P.band||0).toLocaleString("de-DE")} pp je Baustein.`);
   const okG = v => { const T=v.reduce((a,b)=>a+b,0); return T>0 && tg.every((z,i)=>Math.abs(v[i]/T - z) <= band + 1e-12); };
-  $("safeIst").innerHTML = `<thead><tr><th>Baustein</th><th>Ist €</th><th>Ist %</th><th>Ziel %</th><th>Abw. pp</th><th>Abw. €</th><th>Status</th></tr></thead><tbody>` +
+  $("safeIst").innerHTML = `<thead><tr><th>Baustein</th><th>Status</th><th>Ist €</th><th>Ist %</th><th>Ziel %</th><th>Abw. pp</th><th>Abw. €</th></tr></thead><tbody>` +
     G.map((g,i)=>{ const p = tot? vals[i]/tot : 0, d = p - tg[i], ok = Math.abs(d) <= band + 1e-12;
-      return `<tr><td><span class="dot" style="background:${SCOL(i)}"></span>${esc(g.name)}</td><td>${eur(vals[i])}</td><td>${tot?pct(p*100):"–"}</td>
-        <td>${pct(zs[i],0)}</td><td>${tot?pp(d*100):"–"}</td><td>${tot?signEur(vals[i]-tg[i]*tot):"–"}</td>
-        <td class="${ok?"ok":"warn"}">${!tot?"–":ok?"✅ im Band":"⚠️ außerhalb"}</td></tr>`; }).join("") +
-    `</tbody><tfoot><tr><td>Gesamt</td><td>${eur(tot)}</td><td>${tot?pct(100):"–"}</td><td>${pct(zSum,0)}</td><td></td><td></td><td></td></tr></tfoot>`;
+      return `<tr><td><span class="dot" style="background:${SCOL(i)}"></span>${esc(g.name)}</td><td class="${ok?"ok":"warn"}">${!tot?"–":ok?"✅ im Band":"⚠️ außerhalb"}</td>
+        <td>${eur(vals[i])}</td><td>${tot?pct(p*100):"–"}</td>
+        <td>${pct(zs[i],0)}</td><td>${tot?pp(d*100):"–"}</td><td>${tot?signEur(vals[i]-tg[i]*tot):"–"}</td></tr>`; }).join("") +
+    `</tbody><tfoot><tr><td>Gesamt</td><td></td><td>${eur(tot)}</td><td>${tot?pct(100):"–"}</td><td>${pct(zSum,0)}</td><td></td><td></td></tr></tfoot>`;
 
   const n = G.length, mins = G.map(()=>m);
   const lbl = `<strong>${esc(safeShort())} (${zs.join("/")}):</strong>`;
@@ -1865,15 +1873,15 @@ function renderAll(){
   $("avRebTxt").innerHTML = `Rebalancing: Gesamtsparrate auf ${nA} / ${nB} aufteilen`;
   $("avApplyNote").innerHTML = `Übernehmen trägt die beiden Beträge als „Sparrate gesamt“ in ${nA} und ${nB} ein – dort wird dann wie gewohnt innerhalb des Teils aufgeteilt.`;
 
-  // Ist-Verteilung Vermögen
+  // Ist-Verteilung
   ring("ringMix", mix.map((m,i)=>({...m, l:i===0?coreShort():safeShort()})), "Baustein", "Bausteine", `Toleranzband ${bandTxt} je Baustein.`);
-  $("mixTable").innerHTML = `<thead><tr><th>Teil</th><th>Wert</th><th>Ist %</th><th>Ziel %</th><th>Band</th><th>Abw. pp</th><th>Abw. €</th><th>Status</th></tr></thead><tbody>` +
+  $("mixTable").innerHTML = `<thead><tr><th>Teil</th><th>Status</th><th>Wert</th><th>Ist %</th><th>Ziel %</th><th>Band</th><th>Abw. pp</th><th>Abw. €</th></tr></thead><tbody>` +
     mix.map((m,r)=>{ const ist = vorsorge ? m.v/vorsorge : 0, z = r===0 ? zZ : 1-zZ;
-      return `<tr><td><span class="dot" style="background:${m.c}"></span>${m.l}</td><td>${eur(m.v)}</td>
+      return `<tr><td><span class="dot" style="background:${m.c}"></span>${m.l}</td>
+        ${vorsorge&&hasZ ? `<td class="${vermOk?"ok":"warn"}">${vermOk?"✅ im Band":"⚠️ außerhalb"}</td>` : "<td>–</td>"}<td>${eur(m.v)}</td>
         <td>${vorsorge?pct(ist*100,1):"–"}</td><td>${zielFor(r)}</td><td>${korrFor(r)}</td>
-        <td>${vorsorge&&hasZ?pp((ist-z)*100):"–"}</td><td>${vorsorge&&hasZ?signEur(m.v - z*vorsorge):"–"}</td>
-        ${vorsorge&&hasZ ? `<td class="${vermOk?"ok":"warn"}">${vermOk?"✅ im Band":"⚠️ außerhalb"}</td>` : "<td>–</td>"}</tr>`; }).join("") +
-    `</tbody><tfoot><tr><td>Gesamt</td><td>${eur(vorsorge)}</td><td>${vorsorge?pct(100,1):"–"}</td><td>${hasZ?pct(100,0):"–"}</td><td></td><td></td><td></td><td></td></tr></tfoot>`;
+        <td>${vorsorge&&hasZ?pp((ist-z)*100):"–"}</td><td>${vorsorge&&hasZ?signEur(m.v - z*vorsorge):"–"}</td></tr>`; }).join("") +
+    `</tbody><tfoot><tr><td>Gesamt</td><td></td><td>${eur(vorsorge)}</td><td>${vorsorge?pct(100,1):"–"}</td><td>${hasZ?pct(100,0):"–"}</td><td></td><td></td><td></td></tr></tfoot>`;
   // Aussage zum Vermögen – erscheint im Fazit unten (wie Reiter 1/2)
   let vermTxt = "";
   if (vorsorge && hasZ){
@@ -2327,6 +2335,13 @@ if ("serviceWorker" in navigator && location.protocol !== "file:"){
   let reloaded = false; const hadCtrl = !!navigator.serviceWorker.controller;   // nur nach einem Update neu laden
   navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if (hadCtrl && !reloaded){ reloaded = true; location.reload(); } });
 }
+// Breite Tabellen: Klassen für Verlauf rechts (more-r) und Schatten an der festen ersten Spalte (more-l)
+document.querySelectorAll(".scroll").forEach(w=>{
+  const upd = ()=>{ w.classList.toggle("more-r", w.scrollLeft + w.clientWidth < w.scrollWidth - 1); w.classList.toggle("more-l", w.scrollLeft > 1); };
+  w.addEventListener("scroll", upd, {passive:true});
+  if (window.ResizeObserver){ const ro = new ResizeObserver(upd); ro.observe(w); if (w.firstElementChild) ro.observe(w.firstElementChild); }
+  upd();
+});
 </script>
 </body>
 </html>
