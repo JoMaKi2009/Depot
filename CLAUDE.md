@@ -223,4 +223,9 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
 - **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
 ## Nächster Schritt (To-do für die nächsten Sitzungen)
-Alle Reiter generisch überarbeitet. Derzeit nichts offen.
+Alle Reiter generisch überarbeitet. Offen:
+1. **Reiter 1:** Tabelle „Übersicht Einzel-ETFs“ (`#coreEtfTable`) – Spalte „Bespart“ nach vorne (direkt nach der ersten Spalte),
+   wie Status in den Ist-Tabellen.
+2. **Reiter 2:** Karte „Übersicht Einzelpositionen“ – Balken `#barSafe` entfernen; Spalte „bespart“ in `#safeTable` nach vorne.
+3. **Reiter 4:** Tabelle unter „Ist-Verteilung nach ETF“ (`#xetfTable`) um den Bespar-Status ergänzen (`e.spar`, wie Reiter 1),
+   ebenfalls vorne.
