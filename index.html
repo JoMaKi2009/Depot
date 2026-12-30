@@ -1822,7 +1822,7 @@ function ring(id, parts, one, many, note){
       stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"><title>${esc(p.l)}: ${pct(p.v/T*100,1)}</title></circle>`;
     off += len; });
   const n = parts.length, fmt = v => (Math.round(v*10)/10).toLocaleString("de-DE") + " %";
-  $(id).innerHTML = `<div class="ring-wrap"><svg viewBox="0 0 140 140" role="img" aria-label="Zielverteilung">${arcs}
+  $(id).innerHTML = `<div class="ring-wrap"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="Zielverteilung">${arcs}
       <text class="rn" x="70" y="68" text-anchor="middle">${n}</text><text class="rl" x="70" y="88" text-anchor="middle">${n===1?one:many}</text></svg>
     <div class="ring-leg">${parts.map(p=>`<div><span class="dot" style="background:${p.c}"></span><span class="n">${esc(p.l)}</span><strong>${fmt(p.v/T*100)}</strong></div>`).join("")}</div></div>` +
     (note ? `<p class="note">${note}</p>` : "");
