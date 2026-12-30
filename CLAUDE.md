@@ -127,7 +127,8 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   Depots haben eine **eigene Farbpalette** `--d1`…`--d5` (`dcol()`; Magenta, Hellgrün, Anthrazit, Orange, Rot – je für
   hell, dunkel und PDF), die nie mit den ETF-/Baustein-Farben `--c1`…`--c7` (`col()`) übereinstimmt; gilt auch für die
   Depot-Schilder.
-  Sparrate-Aufteilung (Reiter 3) und Gesamtübersicht bleiben Balken (`bar()`).
+  Reiter 6 „Nach Topf“ ebenfalls als Ring (`#ringTopf`, Mitte „x Töpfe“, Legende mit Kurznamen, Tabelle mit vollen Namen).
+  Sparrate-Aufteilung (Reiter 3) bleibt Balken (`bar()`).
 - Bearbeiten-Muster: Ansicht mit ✎ → Felder → ✓ oder Enter bestätigt.
 - Hinweis-Farben einheitlich: grün ✅ = in Ordnung, orange ⚠️ = Handlungsbedarf, blau ℹ️ = Info
   (Klassen `.card.st-ok/.st-warn/.st-info`, `.stbox.ok/.warn/.info`).
@@ -213,6 +214,8 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   gibt es nirgends Sparraten, ist die ganze Karte `#rateCard` ausgeblendet.
 - **E (fertig):** Fazit-Karte `#gesFazitCard`/`#gesFazit` am Ende: Obergrenzen aus Reiter 4/5 (`X.capEtf`, `X.cap`)
   je Zeile ✅/⚠️, ⚠️ zuerst (Karte wird nach erstem Zeichen eingefärbt); ohne gesetzte Grenze ausgeblendet.
+- **Ring (fertig):** „Nach Topf“ als Ring `#ringTopf` statt Balken (Kurznamen `coreShort()`/`safeShort()`/
+  `eTabShort()`/`sTabShort()` in der Legende); Töpfe ohne Wert fehlen.
 - **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
 ## Nächster Schritt (To-do für die nächsten Sitzungen)

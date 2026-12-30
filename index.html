@@ -620,7 +620,7 @@
     </section>
     <section class="card ges-hide">
       <h2>Nach Topf</h2>
-      <div class="bar" id="barTopf"></div>
+      <div id="ringTopf"></div>
       <div class="scroll"><table id="topfTable"></table></div>
     </section>
     <section class="card ges-hide" id="rateCard">
@@ -1993,7 +1993,10 @@ function renderAll(){
     {l:esc(sTabName()),     v:ex.stockTotal, c:"var(--c3)"},
   ];
   const topfV = topf.filter(t=>t.v>0);                          // Töpfe ohne Wert ausblenden
-  bar("barTopf", topfV); shareTable("topfTable","Topf",topfV);
+  // Ring wie in Reiter 1–5; Legende mit Kurznamen (sonst brechen lange Namen um), Tabelle mit vollen Namen
+  const shortT = [coreShort(), safeShort(), eTabShort(), sTabShort()];
+  ring("ringTopf", topf.map((t,i)=>({...t, l:shortT[i]})).filter(t=>t.v>0), "Topf", "Töpfe");
+  shareTable("topfTable","Topf",topfV);
 
 
   const rates = [[coreName(),CORE.rate],[safeName(),sf.rate],[eTabName(),ex.etfRate]].filter(r=>r[1]>0);   // Sparpläne ohne Rate ausblenden
