@@ -124,14 +124,15 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   Reihenfolge in Reiter 1, 2, 4, 5: erst „Bestände (€)“, dann die Ist-Verteilung (bewusst so, Ringe nicht nach oben holen;
   Ausnahme Reiter 4: „Ist-Verteilung nach Depot“ steht oben, weil dort die Depots bearbeitet werden).
   Die Ist-Karte heißt in Reiter 1, 2, 3, 5 einheitlich **„Ist-Verteilung“**, in Reiter 4 „Ist-Verteilung nach Depot“ / „… nach ETF“.
-- Zielverteilung in Reiter 1/2/3 als **Ring** (`ring()`): Segmente mit 2px Lücke, Mitte „x Bausteine“, Legende mit Name + %; kein Toleranzband-Text (steht nur im Sparplan).
+- Zielverteilung in Reiter 1/2/3 als **Ring** (`ring()`; SVG braucht feste `width`/`height`, sonst fehlt der Ring im PDF): Segmente mit 2px Lücke, Mitte „x Bausteine“, Legende mit Name + %; kein Toleranzband-Text (steht nur im Sparplan).
   Ist-Verteilung in Reiter 1/2/3 ebenfalls als Ring (Ist %), darunter „Toleranzband ± x pp je Baustein.“ (`ring(..., note)`).
   Verteilung in Reiter 4 ebenfalls als Ring: „Ist-Verteilung nach Depot“ (`#ringDep`, oben im Reiter, nur bei mehr als einem
   Depot) und „Ist-Verteilung nach ETF“ (`#ringEtf`, unten nach den Beständen, Mitte „x ETFs“, Summe je ETF über alle Depots).
   Depots haben eine **eigene Farbpalette** `--d1`…`--d5` (`dcol()`; Magenta, Hellgrün, Anthrazit, Orange, Rot – je für
   hell, dunkel und PDF), die nie mit den ETF-/Baustein-Farben `--c1`…`--c7` (`col()`) übereinstimmt; gilt auch für die
   Depot-Schilder.
-  Sparrate-Aufteilung (Reiter 3) und Gesamtübersicht bleiben Balken (`bar()`).
+  Reiter 6 „Nach Topf“ ebenfalls als Ring (`#ringTopf`, Mitte „x Töpfe“, Legende mit Kurznamen, Tabelle mit vollen Namen).
+  Sparrate-Aufteilung (Reiter 3) bleibt Balken (`bar()`).
 - Breite Tabellen (`.scroll`): erste Spalte bleibt beim Wischen stehen (sticky, Schatten bei `.more-l`), rechts Verlauf
   (`mask-image`, Klasse `.more-r`), solange noch Spalten folgen; Klassen setzt ein `ResizeObserver`/`scroll`-Handler am Ende
   des Skripts. Im PDF/Druck ohne Verlauf. Ist-Tabellen in Reiter 1/2/3: Spalte **Status** direkt nach dem Namen.
@@ -220,6 +221,8 @@ Reiter 2–6 speichern unter `depot-rechner-extra-v1` (Objekt `X`).
   gibt es nirgends Sparraten, ist die ganze Karte `#rateCard` ausgeblendet.
 - **E (fertig):** Fazit-Karte `#gesFazitCard`/`#gesFazit` am Ende: Obergrenzen aus Reiter 4/5 (`X.capEtf`, `X.cap`)
   je Zeile ✅/⚠️, ⚠️ zuerst (Karte wird nach erstem Zeichen eingefärbt); ohne gesetzte Grenze ausgeblendet.
+- **Ring (fertig):** „Nach Topf“ als Ring `#ringTopf` statt Balken (Kurznamen `coreShort()`/`safeShort()`/
+  `eTabShort()`/`sTabShort()` in der Legende); Töpfe ohne Wert fehlen.
 - **F (fertig):** `#rateNote` unter „Monatliche Sparraten“: ℹ️ Reiter 5 hat keine Sparrate (nur wenn Aktien erfasst).
 
 ## Nächster Schritt (To-do für die nächsten Sitzungen)
